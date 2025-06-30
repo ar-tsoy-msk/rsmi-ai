@@ -1,7 +1,10 @@
 import asyncio
 from livekit import api
+import os
+from dotenv import load_dotenv
 
-room_name = "oz88-mmmf"
+load_dotenv()
+room_name = "81hi-l578" #change this value to room name, for example "http://localhost:3000/rooms/81hi-l578" -->81hi-l578
 agent_name = "my-interpreter-agent"
 
 async def create_explicit_dispatch():

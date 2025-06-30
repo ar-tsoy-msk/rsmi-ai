@@ -30,11 +30,18 @@ yarn-error.log*
 .env.development.local
 .env.test.local
 .env.production.local
-
+.env
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 
-.node-v22.15.0-win-x64
+node-v22.15.0-win-x64
+.log
+temp/
+# Byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+venv
