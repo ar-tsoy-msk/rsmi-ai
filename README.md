@@ -40,3 +40,14 @@ Steps to get a local dev setup up and running:
 3. Update the missing environment variables in the newly created `.env.local` file.
 4. Run `pnpm dev` to start the development server and visit [http://localhost:3000](http://localhost:3000) to see the result.
 5. Start development 🎉
+
+## Python Agent Deployment
+  1.Create venv 'python -m venv venv' './venv/Script/activate' 
+  2. Install dependcies 'pip install -r requirements.txt'
+  3. Install model weights 'python agent.py download-files'
+  4. Run agent 'python agent.py dev'
+  5. Create room and update room_name variable, Deploy Agent to room 'python room.py' 
+  
+
+
+
