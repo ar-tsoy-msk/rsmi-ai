@@ -11,7 +11,9 @@ from livekit.plugins.turn_detector.multilingual import MultilingualModel
 from livekit.plugins import deepgram
 from tools import system_prompt
 
-load_dotenv()
+
+env_path = os.path.join(os.path.dirname(__file__), '../.env.local')
+load_dotenv(dotenv_path=env_path)
 
 
 class Assistant(Agent):
