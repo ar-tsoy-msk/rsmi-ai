@@ -1,0 +1,685 @@
+ERROR:asyncio:Task exception was never retrieved
+future: <Task finished name='Task-1' coro=<main() done, defined at C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py:12> exception=ValueError('api_key and api_secret must be set')>
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 152, in main
+    token = create_token_with_agent_dispatch()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 139, in create_token_with_agent_dispatch
+    api.AccessToken()
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\api\access_token.py", line 117, in __init__
+    raise ValueError("api_key and api_secret must be set")
+ValueError: api_key and api_secret must be set
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:03.333000+00:00
+INFO:root:participants: {}
+INFO:root:connection state changed: 1
+INFO:root:room updated, participants: 1
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 2
+INFO:root:participant connected: PA_nm4KuE3gVakW agent-AJ_jnMCxKBxmKEo
+INFO:root:track published: TR_AMQ2GJVyvQtEFS from participant PA_nm4KuE3gVakW (agent-AJ_jnMCxKBxmKEo)
+INFO:root:connection quality changed for agent-AJ_jnMCxKBxmKEo
+INFO:root:track subscribed: TR_AMQ2GJVyvQtEFS
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for agent-AJ_jnMCxKBxmKEo
+INFO:root:room updated, participants: 2
+INFO:root:room updated, participants: 3
+INFO:root:participant connected: PA_chPBYVo9iXmX test112__02lm
+INFO:root:track published: TR_VCmqfamrpK3KJA from participant PA_chPBYVo9iXmX (test112__02lm)
+INFO:root:connection quality changed for test112__02lm
+INFO:root:track subscribed: TR_VCmqfamrpK3KJA
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for test112__02lm
+INFO:root:connection quality changed for agent-AJ_jnMCxKBxmKEo
+INFO:root:room updated, participants: 3
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:03.333000+00:00
+INFO:root:participants: {'test112__02lm': rtc.RemoteParticipant(sid=PA_U4vkGH6jaqSe, identity=test112__02lm, name=test112)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for test112__02lm
+INFO:root:track subscribed: TR_VCPspVDVeFnwCk
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for test112__02lm
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:03.333000+00:00
+INFO:root:participants: {'test112__02lm': rtc.RemoteParticipant(sid=PA_U4vkGH6jaqSe, identity=test112__02lm, name=test112)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for test112__02lm
+INFO:root:track subscribed: TR_VCPspVDVeFnwCk
+INFO:root:room updated, participants: 2
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for test112__02lm
+INFO:root:room updated, participants: 3
+INFO:root:participant connected: PA_6QgTho9hwgyj agent-AJ_8SZnashjrUnf
+INFO:root:track published: TR_AM7igBoP2v9jBJ from participant PA_6QgTho9hwgyj (agent-AJ_8SZnashjrUnf)
+INFO:root:connection quality changed for agent-AJ_8SZnashjrUnf
+INFO:root:track subscribed: TR_AM7igBoP2v9jBJ
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for agent-AJ_8SZnashjrUnf
+INFO:root:connection quality changed for test112__02lm
+INFO:root:room updated, participants: 3
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 2025-07-01 14:10:45.379000+00:00
+INFO:root:participants: {}
+INFO:root:connection state changed: 1
+INFO:root:room updated, participants: 1
+INFO:root:participant connected: PA_RUrJmX2nsoHb agent-AJ_j8df3WbLb5dR
+INFO:root:track published: TR_AMRdEbpPLSwq9p from participant PA_RUrJmX2nsoHb (agent-AJ_j8df3WbLb5dR)
+INFO:root:track subscribed: TR_AMRdEbpPLSwq9p
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for agent-AJ_j8df3WbLb5dR
+INFO:root:room updated, participants: 2
+INFO:root:participant connected: PA_cNmQoSooHGZn test112__389n
+INFO:root:room updated, participants: 3
+INFO:root:track published: TR_VCcAm4v4NHkJ68 from participant PA_cNmQoSooHGZn (test112__389n)
+INFO:root:track subscribed: TR_VCcAm4v4NHkJ68
+INFO:root:connection quality changed for test112__389n
+INFO:root:track unsubscribed: TR_AMRdEbpPLSwq9p
+INFO:root:track unpublished: TR_AMRdEbpPLSwq9p
+INFO:root:participant disconnected: PA_RUrJmX2nsoHb agent-AJ_j8df3WbLb5dR
+INFO:root:room updated, participants: 2
+INFO:root:active speakers changed: []
+INFO:root:room updated, participants: 3
+INFO:root:participant connected: PA_7H8YQLcMJmZ3 agent-AJ_gYDJHWcTgoac
+INFO:root:track published: TR_AMSehtyaajHziY from participant PA_7H8YQLcMJmZ3 (agent-AJ_gYDJHWcTgoac)
+INFO:root:connection quality changed for agent-AJ_gYDJHWcTgoac
+INFO:root:track subscribed: TR_AMSehtyaajHziY
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for agent-AJ_gYDJHWcTgoac
+INFO:root:room updated, participants: 3
+INFO:root:track unsubscribed: TR_VCcAm4v4NHkJ68
+INFO:root:track unpublished: TR_VCcAm4v4NHkJ68
+INFO:root:participant disconnected: PA_cNmQoSooHGZn test112__389n
+INFO:root:active speakers changed: []
+INFO:root:room updated, participants: 2
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:40.490000+00:00
+INFO:root:participants: {}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 1
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:root:connection state changed: 0
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 2025-07-01 14:34:50.989000+00:00
+INFO:root:participants: {'agent-AJ_465RcjN7vACP': rtc.RemoteParticipant(sid=PA_wdy2zuCaNJKi, identity=agent-AJ_465RcjN7vACP, name=)}
+INFO:root:
+INFO:root:connection state changed: 1
+INFO:root:room updated, participants: 2
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 1
+INFO:root:participant disconnected: PA_wdy2zuCaNJKi agent-AJ_465RcjN7vACP
+INFO:root:participant connected: PA_r6Jdk2oPtokp test112__389n
+INFO:root:room updated, participants: 2
+INFO:root:track published: TR_VCfJkekCX5cpgg from participant PA_r6Jdk2oPtokp (test112__389n)
+INFO:root:track subscribed: TR_VCfJkekCX5cpgg
+INFO:root:connection quality changed for test112__389n
+INFO:root:room updated, participants: 2
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:root:connection state changed: 0
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 2025-07-01 14:34:50.989000+00:00
+INFO:root:participants: {'test112__389n': rtc.RemoteParticipant(sid=PA_r6Jdk2oPtokp, identity=test112__389n, name=test112)}
+INFO:root:
+INFO:root:connection state changed: 1
+INFO:root:room updated, participants: 2
+INFO:root:connection quality changed for test112__389n
+INFO:root:track subscribed: TR_VCfJkekCX5cpgg
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for test112__389n
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:root:connection state changed: 0
+INFO:root:disconnected
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:40.490000+00:00
+INFO:root:participants: {'test112__389n': rtc.RemoteParticipant(sid=PA_r6Jdk2oPtokp, identity=test112__389n, name=test112)}
+INFO:root:
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for test112__389n
+INFO:root:track subscribed: TR_VCfJkekCX5cpgg
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for test112__389n
+INFO:root:room updated, participants: 2
+INFO:root:room updated, participants: 1
+INFO:root:active speakers changed: []
+INFO:root:track unsubscribed: TR_VCfJkekCX5cpgg
+INFO:root:track unpublished: TR_VCfJkekCX5cpgg
+INFO:root:participant disconnected: PA_r6Jdk2oPtokp test112__389n
+INFO:root:connection state changed: 0
+INFO:root:disconnected
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=0&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:40.490000+00:00
+INFO:root:participants: {}
+INFO:root:
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 1
+INFO:root:room updated, participants: 2
+INFO:root:participant connected: PA_KHZtYfJ5BwmK test112__389n
+INFO:root:track published: TR_VC8fUozxc38ZtZ from participant PA_KHZtYfJ5BwmK (test112__389n)
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 2
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=0&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:40.490000+00:00
+INFO:root:participants: {'test112__389n': rtc.RemoteParticipant(sid=PA_KHZtYfJ5BwmK, identity=test112__389n, name=test112)}
+INFO:root:rtc.RemoteTrackPublication(sid=TR_VC8fUozxc38ZtZ, name=, kind=2, source=1)
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 2
+INFO:root:connection state changed: 0
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:root:disconnected
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=0&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:40.490000+00:00
+INFO:root:participants: {'test112__389n': rtc.RemoteParticipant(sid=PA_KHZtYfJ5BwmK, identity=test112__389n, name=test112)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for my_participant
+INFO:root:rtc.RemoteTrackPublication(sid=TR_VC8fUozxc38ZtZ, name=, kind=2, source=1)
+INFO:root:room updated, participants: 2
+INFO:root:track published: TR_AMPfDRhs2JfimZ from participant PA_KHZtYfJ5BwmK (test112__389n)
+INFO:root:track muted: PA_KHZtYfJ5BwmK
+INFO:root:track unmuted: PA_KHZtYfJ5BwmK
+INFO:root:track muted: PA_KHZtYfJ5BwmK
+INFO:root:track unmuted: PA_KHZtYfJ5BwmK
+INFO:root:track muted: PA_KHZtYfJ5BwmK
+ERROR:asyncio:Task exception was never retrieved
+future: <Task finished name='Task-1' coro=<main() done, defined at C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py:13> exception=TypeError("Room.connect() missing 1 required positional argument: 'token'")>
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 155, in main
+    await room.connect(os.getenv("LIVEKIT_URL"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Room.connect() missing 1 required positional argument: 'token'
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 2025-07-01 14:34:50.989000+00:00
+INFO:root:participants: {'test112__389n': rtc.RemoteParticipant(sid=PA_KHZtYfJ5BwmK, identity=test112__389n, name=test112)}
+INFO:root:connection state changed: 1
+INFO:root:room updated, participants: 2
+INFO:root:connection quality changed for test112__389n
+INFO:root:track subscribed: TR_VC8fUozxc38ZtZ
+INFO:root:track subscribed: TR_AMPfDRhs2JfimZ
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for test112__389n
+INFO:root:connection state changed: 0
+INFO:root:disconnected
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:40.490000+00:00
+INFO:root:participants: {'test112__389n': rtc.RemoteParticipant(sid=PA_KHZtYfJ5BwmK, identity=test112__389n, name=test112)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for test112__389n
+INFO:root:track subscribed: TR_VC8fUozxc38ZtZ
+INFO:root:track subscribed: TR_AMPfDRhs2JfimZ
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 2
+INFO:root:connection state changed: 0
+INFO:root:disconnected
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:40.490000+00:00
+INFO:root:participants: {'test112__389n': rtc.RemoteParticipant(sid=PA_KHZtYfJ5BwmK, identity=test112__389n, name=test112)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for test112__389n
+INFO:root:track subscribed: TR_VC8fUozxc38ZtZ
+INFO:root:track subscribed: TR_AMPfDRhs2JfimZ
+ERROR:asyncio:Task exception was never retrieved
+future: <Task finished name='Task-1' coro=<main() done, defined at C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py:13> exception=TypeError('can only concatenate str (not "RemoteParticipant") to str')>
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 164, in main
+    print("TEST"+p)
+          ~~~~~~^~
+TypeError: can only concatenate str (not "RemoteParticipant") to str
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 2
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:40.490000+00:00
+INFO:root:participants: {'test112__389n': rtc.RemoteParticipant(sid=PA_KHZtYfJ5BwmK, identity=test112__389n, name=test112)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for test112__389n
+INFO:root:track subscribed: TR_VC8fUozxc38ZtZ
+INFO:root:track subscribed: TR_AMPfDRhs2JfimZ
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for test112__389n
+INFO:root:participant connected: PA_eqHaKC6DmT9H agent-AJ_WRJqDKBca28r
+INFO:root:room updated, participants: 3
+INFO:root:track published: TR_AMYQ8kdyn6gMh3 from participant PA_eqHaKC6DmT9H (agent-AJ_WRJqDKBca28r)
+INFO:root:track subscribed: TR_AMYQ8kdyn6gMh3
+INFO:root:connection quality changed for agent-AJ_WRJqDKBca28r
+INFO:root:room updated, participants: 3
+INFO:root:connection quality changed for agent-AJ_WRJqDKBca28r
+INFO:root:track unsubscribed: TR_AMYQ8kdyn6gMh3
+INFO:root:track unpublished: TR_AMYQ8kdyn6gMh3
+INFO:root:participant disconnected: PA_eqHaKC6DmT9H agent-AJ_WRJqDKBca28r
+INFO:root:room updated, participants: 2
+INFO:root:active speakers changed: []
+INFO:root:connection state changed: 0
+INFO:root:disconnected
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:40.490000+00:00
+INFO:root:participants: {'test112__389n': rtc.RemoteParticipant(sid=PA_KHZtYfJ5BwmK, identity=test112__389n, name=test112)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for test112__389n
+INFO:root:track subscribed: TR_VC8fUozxc38ZtZ
+INFO:root:track subscribed: TR_AMPfDRhs2JfimZ
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for test112__389n
+INFO:root:participant connected: PA_uER9XA37obDN agent-AJ_v33cHavVRjMd
+INFO:root:room updated, participants: 3
+INFO:root:track published: TR_AMCdobBvaUpJQe from participant PA_uER9XA37obDN (agent-AJ_v33cHavVRjMd)
+INFO:root:track subscribed: TR_AMCdobBvaUpJQe
+INFO:root:connection quality changed for agent-AJ_v33cHavVRjMd
+INFO:root:room updated, participants: 3
+INFO:root:connection state changed: 0
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:root:disconnected
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=0&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:40.490000+00:00
+INFO:root:participants: {'test112__389n': rtc.RemoteParticipant(sid=PA_KHZtYfJ5BwmK, identity=test112__389n, name=test112)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for my_participant
+INFO:root:participant connected: PA_KkeExZ4ss43L agent-AJ_57qTXXftSEbA
+INFO:root:room updated, participants: 3
+INFO:root:track published: TR_AMHxUVrp6h9jnB from participant PA_KkeExZ4ss43L (agent-AJ_57qTXXftSEbA)
+WARNING:root:Failed to subscribe to agent track: 'RemoteParticipant' object has no attribute 'subscribe'
+INFO:root:room updated, participants: 3
+INFO:root:track unmuted: PA_KHZtYfJ5BwmK
+INFO:root:participant connected: PA_LzhiGuu57Cy9 test__389n
+INFO:root:room updated, participants: 4
+INFO:root:track published: TR_AMgJ2r9yJirxch from participant PA_LzhiGuu57Cy9 (test__389n)
+INFO:root:Skipped subscription to non-agent participant: test__389n
+INFO:root:track published: TR_VCmUmMJw6Shn8c from participant PA_LzhiGuu57Cy9 (test__389n)
+INFO:root:Skipped subscription to non-agent participant: test__389n
+INFO:root:room updated, participants: 4
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=0&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:45.069000+00:00
+INFO:root:participants: {}
+INFO:root:connection state changed: 1
+INFO:root:room updated, participants: 1
+INFO:root:participant connected: PA_ARNDqLgYx92C test__389n
+INFO:root:connection quality changed for my_participant
+INFO:root:track published: TR_VC7spkoP243Nu2 from participant PA_ARNDqLgYx92C (test__389n)
+INFO:root:room updated, participants: 2
+INFO:root:track published: TR_AMtxRr56NZZTCY from participant PA_ARNDqLgYx92C (test__389n)
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=0&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:29:45.069000+00:00
+INFO:root:participants: {'test__389n': rtc.RemoteParticipant(sid=PA_ARNDqLgYx92C, identity=test__389n, name=test)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 3
+INFO:root:participant connected: PA_64AP8UN3VnbK agent-AJ_e6Los4HgovCL
+ERROR:livekit:failed to emit event participant_connected
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 17, in on_participant_connected
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:participant connected: PA_ycsXN6gzAarJ agent-AJ_ZVxP2L27oayH
+ERROR:livekit:failed to emit event participant_connected
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 17, in on_participant_connected
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:track published: TR_AMHmDenAQHEcoH from participant PA_ycsXN6gzAarJ (agent-AJ_ZVxP2L27oayH)
+ERROR:livekit:failed to emit event track_published
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 48, in on_track_published
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:track published: TR_AM3TUbXqbTkeKn from participant PA_64AP8UN3VnbK (agent-AJ_e6Los4HgovCL)
+ERROR:livekit:failed to emit event track_published
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 48, in on_track_published
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 3
+INFO:root:track unpublished: TR_AM3TUbXqbTkeKn
+INFO:root:participant disconnected: PA_64AP8UN3VnbK agent-AJ_e6Los4HgovCL
+INFO:root:track unpublished: TR_AMHmDenAQHEcoH
+INFO:root:participant disconnected: PA_ycsXN6gzAarJ agent-AJ_ZVxP2L27oayH
+INFO:root:room updated, participants: 2
+INFO:root:participant connected: PA_9Qvu3XAAWv7H agent-AJ_bRd3tACJVrxJ
+ERROR:livekit:failed to emit event participant_connected
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 17, in on_participant_connected
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:room updated, participants: 3
+INFO:root:track published: TR_AM9JCsSmhSxG5d from participant PA_9Qvu3XAAWv7H (agent-AJ_bRd3tACJVrxJ)
+ERROR:livekit:failed to emit event track_published
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 48, in on_track_published
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:room updated, participants: 3
+INFO:root:track unpublished: TR_AMtxRr56NZZTCY
+INFO:root:track unpublished: TR_VC7spkoP243Nu2
+INFO:root:participant disconnected: PA_ARNDqLgYx92C test__389n
+INFO:root:participant connected: PA_tbA9xM9FP4zd test__389n
+ERROR:livekit:failed to emit event participant_connected
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 17, in on_participant_connected
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:room updated, participants: 4
+INFO:root:track published: TR_VCBmqGcf3H7FaJ from participant PA_tbA9xM9FP4zd (test__389n)
+ERROR:livekit:failed to emit event track_published
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 48, in on_track_published
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:track published: TR_AMxLYk9PPTJXeT from participant PA_tbA9xM9FP4zd (test__389n)
+ERROR:livekit:failed to emit event track_published
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 48, in on_track_published
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:room updated, participants: 3
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:room updated, participants: 4
+INFO:root:participant connected: PA_E5fmq9amGAmJ test123__g1wo
+ERROR:livekit:failed to emit event participant_connected
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 17, in on_participant_connected
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:track published: TR_VC9dpuQM6uQFsx from participant PA_E5fmq9amGAmJ (test123__g1wo)
+ERROR:livekit:failed to emit event track_published
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 48, in on_track_published
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:track published: TR_AMHMebBms6RCFc from participant PA_E5fmq9amGAmJ (test123__g1wo)
+ERROR:livekit:failed to emit event track_published
+Traceback (most recent call last):
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\venv\Lib\site-packages\livekit\rtc\event_emitter.py", line 58, in emit
+    callback(*callback_args)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 48, in on_track_published
+    enforce_agent_subscription_rules(room)
+  File "C:\Users\zouj1\Downloads\meet-main\rsmi-ai\python-agent\connect.py", line 154, in enforce_agent_subscription_rules
+    for pub in target.published_tracks.values():
+               ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'RemoteParticipant' object has no attribute 'published_tracks'
+INFO:root:connection quality changed for my_participant
+INFO:root:room updated, participants: 3
+INFO:root:track unpublished: TR_AMHMebBms6RCFc
+INFO:root:track unpublished: TR_VC9dpuQM6uQFsx
+INFO:root:participant disconnected: PA_E5fmq9amGAmJ test123__g1wo
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:root:connection state changed: 0
+INFO:root:disconnected
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=0&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 2025-07-01 15:51:09.002000+00:00
+INFO:root:participants: {'test__389n': rtc.RemoteParticipant(sid=PA_tbA9xM9FP4zd, identity=test__389n, name=test), 'agent-AJ_bRd3tACJVrxJ': rtc.RemoteParticipant(sid=PA_9Qvu3XAAWv7H, identity=agent-AJ_bRd3tACJVrxJ, name=)}
+INFO:root:connection state changed: 1
+INFO:root:room updated, participants: 3
+INFO:root:connection quality changed for my_participant
+INFO:root:track unpublished: TR_AM9JCsSmhSxG5d
+INFO:root:participant disconnected: PA_9Qvu3XAAWv7H agent-AJ_bRd3tACJVrxJ
+INFO:root:room updated, participants: 2
+INFO:root:participant connected: PA_VgkwcQorPAiH agent-AJ_RShDaVZVCRQ4
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+INFO:root:room updated, participants: 3
+INFO:root:track published: TR_AM5LS2RfmUdSie from participant PA_VgkwcQorPAiH (agent-AJ_RShDaVZVCRQ4)
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+INFO:root:room updated, participants: 3
+INFO:root:participant connected: PA_8rBAk9gRf3Bn test123__g1wo
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test123__g1wo: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test123__g1wo: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test123__g1wo: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+INFO:root:room updated, participants: 4
+INFO:root:track published: TR_AMLUjBZV49qh3z from participant PA_8rBAk9gRf3Bn (test123__g1wo)
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test123__g1wo: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test123__g1wo: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test123__g1wo: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+INFO:root:track published: TR_VCUd59B25hdr3L from participant PA_8rBAk9gRf3Bn (test123__g1wo)
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test123__g1wo: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test123__g1wo: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test123__g1wo: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for my_participant: 'LocalParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for test__389n: 'RemoteParticipant' object has no attribute 'get_track_publications'
+WARNING:root:Could not get publications for agent-AJ_RShDaVZVCRQ4: 'RemoteParticipant' object has no attribute 'get_track_publications'
+INFO:root:room updated, participants: 4
+INFO:root:track unpublished: TR_AMLUjBZV49qh3z
+INFO:root:track unpublished: TR_VCUd59B25hdr3L
+INFO:root:participant disconnected: PA_8rBAk9gRf3Bn test123__g1wo
+INFO:root:room updated, participants: 3
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:root:ignoring text stream with topic 'lk.transcription', no callback attached
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=0&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:30:17.938000+00:00
+INFO:root:participants: {'testing__qdxp': rtc.RemoteParticipant(sid=PA_W8GTaBL9HhsS, identity=testing__qdxp, name=testing), 'test123__w7wh': rtc.RemoteParticipant(sid=PA_dZLhBoYy6NpJ, identity=test123__w7wh, name=test123)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for my_participant
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:30:17.938000+00:00
+INFO:root:participants: {'testing__qdxp': rtc.RemoteParticipant(sid=PA_W8GTaBL9HhsS, identity=testing__qdxp, name=testing), 'test123__w7wh': rtc.RemoteParticipant(sid=PA_dZLhBoYy6NpJ, identity=test123__w7wh, name=test123)}
+INFO:root:connection state changed: 1
+INFO:root:active speakers changed: [rtc.RemoteParticipant(sid=PA_dZLhBoYy6NpJ, identity=test123__w7wh, name=test123)]
+INFO:root:connection quality changed for test123__w7wh
+INFO:root:connection quality changed for testing__qdxp
+INFO:root:track subscribed: TR_AM3JGAzLHp8RQZ
+INFO:root:track subscribed: TR_AM824qLzRHy6cd
+INFO:root:track subscribed: TR_VC5pHhFxwoy6Kv
+INFO:root:active speakers changed: []
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for test123__w7wh
+INFO:root:room updated, participants: 3
+INFO:root:track unsubscribed: TR_VC5pHhFxwoy6Kv
+INFO:root:track unsubscribed: TR_AM824qLzRHy6cd
+INFO:root:track unsubscribed: TR_AM3JGAzLHp8RQZ
+INFO:root:active speakers changed: []
+INFO:root:active speakers changed: []
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:root:connection state changed: 0
+INFO:root:disconnected
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:30:17.938000+00:00
+INFO:root:participants: {'test123__w7wh': rtc.RemoteParticipant(sid=PA_dZLhBoYy6NpJ, identity=test123__w7wh, name=test123), 'testing__qdxp': rtc.RemoteParticipant(sid=PA_W8GTaBL9HhsS, identity=testing__qdxp, name=testing)}
+INFO:root:connection state changed: 1
+INFO:root:connection quality changed for test123__w7wh
+INFO:root:connection quality changed for testing__qdxp
+INFO:root:track subscribed: TR_AM3JGAzLHp8RQZ
+INFO:root:track subscribed: TR_AM824qLzRHy6cd
+INFO:root:track subscribed: TR_VC5pHhFxwoy6Kv
+INFO:root:active speakers changed: [rtc.RemoteParticipant(sid=PA_dZLhBoYy6NpJ, identity=test123__w7wh, name=test123)]
+INFO:root:active speakers changed: []
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for testing__qdxp
+INFO:root:room updated, participants: 3
+INFO:root:track unsubscribed: TR_AM3JGAzLHp8RQZ
+INFO:root:track unsubscribed: TR_AM824qLzRHy6cd
+INFO:root:track unsubscribed: TR_VC5pHhFxwoy6Kv
+INFO:root:active speakers changed: []
+INFO:root:active speakers changed: []
+INFO:livekit:livekit::room:1383:livekit::room - disconnected from room with reason: ClientInitiated
+INFO:livekit:livekit_ffi::server:139:livekit_ffi::server - initializing ffi server v0.12.27
+INFO:livekit:livekit_ffi::cabi:36:livekit_ffi::cabi - initializing ffi server v0.12.27
+INFO:livekit:livekit_api::signal_client::signal_stream:106:livekit_api::signal_client::signal_stream - connecting to wss://rsmi-iulnfodf.livekit.cloud/rtc?sdk=python&protocol=16&auto_subscribe=1&adaptive_stream=0&version=1.0.10&access_token=...
+INFO:root:connected to room my-room, created 1970-01-21 06:30:17.938000+00:00
+INFO:root:participants: {'test123__w7wh': rtc.RemoteParticipant(sid=PA_dZLhBoYy6NpJ, identity=test123__w7wh, name=test123), 'testing__qdxp': rtc.RemoteParticipant(sid=PA_W8GTaBL9HhsS, identity=testing__qdxp, name=testing)}
+INFO:root:connection state changed: 1
+INFO:root:active speakers changed: [rtc.RemoteParticipant(sid=PA_dZLhBoYy6NpJ, identity=test123__w7wh, name=test123)]
+INFO:root:connection quality changed for test123__w7wh
+INFO:root:connection quality changed for testing__qdxp
+INFO:root:track subscribed: TR_AM3JGAzLHp8RQZ
+INFO:root:track subscribed: TR_AM824qLzRHy6cd
+INFO:root:track subscribed: TR_VC5pHhFxwoy6Kv
+INFO:root:active speakers changed: []
+INFO:root:active speakers changed: [rtc.RemoteParticipant(sid=PA_dZLhBoYy6NpJ, identity=test123__w7wh, name=test123)]
+INFO:root:active speakers changed: []
+INFO:root:connection quality changed for my_participant
+INFO:root:connection quality changed for testing__qdxp
+INFO:root:room updated, participants: 3
+INFO:root:track unsubscribed: TR_AM3JGAzLHp8RQZ
+INFO:root:track unsubscribed: TR_AM824qLzRHy6cd
+INFO:root:track unsubscribed: TR_VC5pHhFxwoy6Kv
+INFO:root:active speakers changed: [rtc.RemoteParticipant(sid=PA_dZLhBoYy6NpJ, identity=test123__w7wh, name=test123)]
+INFO:root:active speakers changed: []
+INFO:root:active speakers changed: []
+INFO:root:room updated, participants: 2
+INFO:root:track unpublished: TR_AM824qLzRHy6cd
+INFO:root:track unpublished: TR_VC5pHhFxwoy6Kv
+INFO:root:participant disconnected: PA_W8GTaBL9HhsS testing__qdxp
+INFO:root:participant connected: PA_SDaVjRuar9SD testing__qdxp
+INFO:root:room updated, participants: 3
+INFO:root:track published: TR_AMgfASAhifxbtU from participant PA_SDaVjRuar9SD (testing__qdxp)
+INFO:root:track subscribed: TR_AMgfASAhifxbtU
+INFO:root:track published: TR_VCkA8Sp54Tt39V from participant PA_SDaVjRuar9SD (testing__qdxp)
+INFO:root:track subscribed: TR_VCkA8Sp54Tt39V
+INFO:root:connection quality changed for testing__qdxp
+INFO:root:room updated, participants: 3
+INFO:root:track unsubscribed: TR_AMgfASAhifxbtU
+INFO:root:track unsubscribed: TR_VCkA8Sp54Tt39V
+INFO:root:active speakers changed: []
+INFO:root:track muted: PA_SDaVjRuar9SD
