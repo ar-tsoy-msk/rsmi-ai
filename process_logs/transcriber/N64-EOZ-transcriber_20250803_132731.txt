@@ -1,0 +1,59 @@
+Created dispatch for transcriber: id: "AD_gdBNg7VQ6Shs"
+agent_name: "N64-EOZ-transcriber"
+room: "N64-EOZ"
+metadata: "{\"user_id\": \"tester\"}"
+state {
+  created_at: 1754242309817078239
+}
+
+{"message": "starting worker", "level": "INFO", "name": "livekit.agents", "version": "1.2.2", "rtc-version": "1.0.12", "timestamp": "2025-08-03T17:31:55.004027+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 23732, "timestamp": "2025-08-03T17:31:55.052426+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 41952, "timestamp": "2025-08-03T17:31:55.052426+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 18976, "timestamp": "2025-08-03T17:31:55.053423+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 36908, "timestamp": "2025-08-03T17:31:55.053423+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 23952, "timestamp": "2025-08-03T17:31:55.054428+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 41512, "timestamp": "2025-08-03T17:31:55.054428+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 36480, "timestamp": "2025-08-03T17:31:55.055423+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 39908, "timestamp": "2025-08-03T17:31:55.055931+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 7800, "timestamp": "2025-08-03T17:31:55.055931+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 34480, "timestamp": "2025-08-03T17:31:55.056942+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 40984, "timestamp": "2025-08-03T17:31:55.057952+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 36412, "timestamp": "2025-08-03T17:31:55.057952+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 13500, "timestamp": "2025-08-03T17:31:55.058953+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 27356, "timestamp": "2025-08-03T17:31:55.058953+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 41800, "timestamp": "2025-08-03T17:31:55.059952+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 29584, "timestamp": "2025-08-03T17:31:55.059952+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 17204, "timestamp": "2025-08-03T17:31:55.059952+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 19584, "timestamp": "2025-08-03T17:31:55.060955+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 23732, "elapsed_time": 8.66, "timestamp": "2025-08-03T17:32:03.707618+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 41952, "elapsed_time": 8.66, "timestamp": "2025-08-03T17:32:03.708615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 18976, "elapsed_time": 8.66, "timestamp": "2025-08-03T17:32:03.708615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 36908, "elapsed_time": 8.66, "timestamp": "2025-08-03T17:32:03.708615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 41512, "elapsed_time": 8.66, "timestamp": "2025-08-03T17:32:03.709615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 36480, "elapsed_time": 8.66, "timestamp": "2025-08-03T17:32:03.709615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 39908, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.709615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 7800, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.709615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 23952, "elapsed_time": 8.66, "timestamp": "2025-08-03T17:32:03.710615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 36412, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.710615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 34480, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.710615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 40984, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.710615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 13500, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.711615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 41800, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.711615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 29584, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.711615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 17204, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.711615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 27356, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.712615+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 19584, "elapsed_time": 8.65, "timestamp": "2025-08-03T17:32:03.712615+00:00"}
+{"message": "registered worker", "level": "INFO", "name": "livekit.agents", "id": "AW_VoEBwyk2KmR2", "url": "wss://rsmi-iulnfodf.livekit.cloud", "region": "US East B", "protocol": 16, "timestamp": "2025-08-03T17:32:03.958569+00:00"}
+{"message": "received job request", "level": "INFO", "name": "livekit.agents", "job_id": "AJ_sbtzcXTEkcJd", "dispatch_id": "", "room_name": "N64-EOZ", "agent_name": "N64-EOZ-transcriber", "resuming": false, "timestamp": "2025-08-03T17:32:03.999704+00:00"}
+{"message": "initializing job runner", "level": "INFO", "name": "livekit.agents", "tid": 7392, "timestamp": "2025-08-03T17:32:04.115513+00:00"}
+{"message": "job runner initialized", "level": "INFO", "name": "livekit.agents", "tid": 7392, "elapsed_time": 0.37, "timestamp": "2025-08-03T17:32:04.482665+00:00"}
+{"message": "starting session for james__7hup", "level": "INFO", "name": "transcriber", "timestamp": "2025-08-03T17:32:04.901181+00:00"}
+{"message": "starting session for jam__7hup", "level": "INFO", "name": "transcriber", "timestamp": "2025-08-03T17:32:04.901181+00:00"}
+{"message": "pre-connect audio handler for lk.agent.pre-connect-audio-buffer already registered, ignoring", "level": "WARNING", "name": "livekit.agents", "timestamp": "2025-08-03T17:32:04.904181+00:00"}
+{"message": "closing agent session due to participant disconnect (disable via `RoomInputOptions.close_on_disconnect=False`)", "level": "INFO", "name": "livekit.agents", "participant": "jam__7hup", "reason": "CLIENT_INITIATED", "timestamp": "2025-08-03T17:35:39.177998+00:00"}
+{"message": "closing session for jam__7hup", "level": "INFO", "name": "transcriber", "timestamp": "2025-08-03T17:35:39.179000+00:00"}
+{"message": "closing session for james__7hup", "level": "INFO", "name": "transcriber", "timestamp": "2025-08-03T17:35:41.522122+00:00"}
+{"message": "closing agent session due to participant disconnect (disable via `RoomInputOptions.close_on_disconnect=False`)", "level": "INFO", "name": "livekit.agents", "participant": "james__7hup", "reason": "CLIENT_INITIATED", "timestamp": "2025-08-03T17:35:41.523643+00:00"}
+{"message": "livekit::rtc_engine:453:livekit::rtc_engine - received session close: \"signal client closed: \\\"stream closed\\\"\" UnknownReason Resume", "level": "WARNING", "name": "livekit", "timestamp": "2025-08-03T17:36:03.286873+00:00"}
+{"message": "draining worker", "level": "INFO", "name": "livekit.agents", "id": "AW_VoEBwyk2KmR2", "timeout": 1800, "timestamp": "2025-08-03T17:36:35.601111+00:00"}
+{"message": "shutting down worker", "level": "INFO", "name": "livekit.agents", "id": "AW_VoEBwyk2KmR2", "timestamp": "2025-08-03T17:36:35.603112+00:00"}
