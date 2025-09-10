@@ -1,0 +1,569 @@
+from dotenv import load_dotenv
+import os
+import asyncio
+from livekit import api
+import json
+import time
+load_dotenv()
+from livekit import rtc
+from livekit.plugins import noise_cancellation
+import traceback
+from livekit.api import UpdateParticipantRequest, ParticipantPermission
+import sqlite3
+
+
+async def update_sub_tracks(room_name:str,human_interpreter):
+    print("Trying to update tracks")
+    if human_interpreter:
+        # for i in range(5):
+            await asyncio.sleep(1.0)
+            try:
+                lkapi = api.LiveKitAPI()
+                room_service = lkapi.room
+                response = await room_service.list_participants(
+                    api.room_service.ListParticipantsRequest(room=room_name)
+                )
+
+                participants = response.participants
+
+
+                # 2. Track real users & remove their agents
+                users = []
+                for participant in participants:
+                    metadata = {}
+                    if participant.metadata:
+                        metadata = json.loads(participant.metadata)
+
+                    # If participant is NOT an interpreter, add to users list
+                    if metadata.get("isInterpreter") is False:
+                        users.append(participant)
+
+                    # If participant has an assigned agent, remove it from the room
+                    if "agent_identity" in metadata:
+                        agent_id = metadata["agent_identity"]
+                        print(f"Removing agent '{agent_id}' assigned to user '{participant.identity}'...")
+                        try:
+                            await room_service.remove_participant(
+                                api.room_service.RoomParticipantIdentity(
+                                    room=room_name,
+                                    identity=agent_id
+                                )
+                            )
+                            print(f"✅ Successfully removed agent '{agent_id}'")
+                        except Exception as e:
+                            print(f"❌ Failed to remove agent '{agent_id}': {e}")
+
+                        # Clean up metadata for this participant (remove agent_identity key)
+                        metadata.pop("agent_identity", None)
+                        await room_service.update_participant(
+                            api.UpdateParticipantRequest(
+                                room=room_name,
+                                identity=participant.identity,
+                                metadata=json.dumps(metadata),
+                            )
+                        )
+                        print(f"🗑️ Removed 'agent_identity' key from user '{participant.identity}' metadata")
+                    
+                # A dictionary of room participant identity and associated track SID
+                identity_to_tracks = {}
+                response = await room_service.list_participants(
+                    api.room_service.ListParticipantsRequest(room=room_name)
+                )
+                participants = response.participants
+        
+                for participant in participants:
+                    track_sids = []
+
+                    for track in participant.tracks:
+                        track_sids.append(track.sid)
+
+                    identity_to_tracks[participant.identity] = track_sids
+
+                    # identity = participant.identity
+                    # metadata = json.loads(participant.metadata)
+                    # print("test111123")
+                    # if "language" in metadata:
+                    #     for track in participant.tracks:
+                    #         sid = track.sid
+                    #         muted = track.muted
+                    #         print(identity,sid,muted)
+                        # await room_service.mute_published_track(
+                        #     api.room_service.MuteRoomTrackRequest(
+                        #     room = room_name,identity = identity, track_sid = sid, muted = False
+                        #     )
+                        # )
+
+
+                # print(identity_to_tracks)
+                # language Set
+                languages = set()
+
+                # Group users by their metadata group
+
+                users_by_group =  {}
+
+                for user in users:      
+                    metadata = json.loads(user.metadata)
+                    language = metadata.get("language")
+                    if language:
+                        languages.add(metadata.get("language"))
+                        if language not in users_by_group:
+                            users_by_group[language] = []
+                        users_by_group[language].append(user)
+
+                # convert language set to list -> always assumed to be of size 2
+                language_list = list(languages)
+                # Go through every user and their group and unsubsribe from other group users, also unsubcribe to own group agents
+                group1user = users_by_group[language_list[0]]
+
+
+                group2user = users_by_group[language_list[1]]
+                
+
+                tracks_to_unsub = []
+                for u1 in group1user:
+                    tracks_to_unsub = []
+                    for u2 in group2user:
+                        tracks_to_unsub.extend(identity_to_tracks[u2.identity])
+                    for u11 in group1user:
+                        if u11.identity != u1.identity:
+                            tracks_to_unsub.extend(identity_to_tracks[u11.identity])
+
+                    print(f"{u1.identity}:{tracks_to_unsub}")
+                    await room_service.update_subscriptions(
+                        api.room_service.UpdateSubscriptionsRequest(
+                            room=room_name,
+                            identity=u1.identity,
+                            track_sids=tracks_to_unsub,
+                            subscribe=False
+                        ))
+                
+                for u2 in group2user:
+                    tracks_to_unsub = []
+                    for u1 in group1user:
+                        tracks_to_unsub.extend(identity_to_tracks[u1.identity])
+
+                    for u22 in group2user:
+                        if u22.identity != u2.identity:
+                            tracks_to_unsub.extend(identity_to_tracks[u22.identity])
+
+                    print(f"{u2.identity}:{tracks_to_unsub}")
+                    await room_service.update_subscriptions(
+                        api.room_service.UpdateSubscriptionsRequest(
+                            room=room_name,
+                            identity=u2.identity,
+                            track_sids=tracks_to_unsub,
+                            subscribe=False
+                        ))
+                    
+                    print("Sucessfully selectively muted particpants")
+                # for user in users:
+                #     for track_publication in user.tracks:
+                #             print(track_publication)
+                #         # Check if track exists, is audio, and is subscribed
+                #             try:
+                #                 stream = rtc.AudioStream.from_track(
+                #                     track=track_publication.sid,
+                #                     noise_cancellation=noise_cancellation.BVC(),
+                #                 )
+                #                 print(f"Applied noise cancellation to {participant.identity}")
+                #                 # Process the stream as needed
+                                
+                #             except Exception as e:
+                #                 print(f"Error applying noise cancellation to {participant.identity}: {e}")
+                    
+                    # Maybe there should be a call here to swap it intiailly, currentlty the muting is only between
+                    # two language groups
+                    # Need an initial call to have the interpreters be 
+                
+                await swap_tracks(room_name,'en', "No line, Initial")
+                
+                await human_int_sub_swap(room_name, 'en')
+                # Also add update int sub track method here once
+                await lkapi.aclose()
+                # break
+            except Exception as e:
+                print(f"Error during subscription update:")
+                traceback.print_exc()
+            finally:
+                await lkapi.aclose()
+    else:
+        # for i in range(0,5):
+            await asyncio.sleep(1.0)
+            try:
+                lkapi = api.LiveKitAPI()
+                room_service = lkapi.room
+                response = await room_service.list_participants(
+                    api.room_service.ListParticipantsRequest(room=room_name)
+                )
+
+                participants = response.participants
+
+                # Gets a list of all real-person users in call, only users have an role metadata associated
+                users = []
+                for participant in participants:
+                    if "role" in participant.metadata:
+                        users.append(participant)
+                # print(users)
+                
+                # A dictionary of room participant identity and associated track SID
+                identity_to_tracks = {}
+
+                for participant in participants:
+                    track_sids = []
+
+                    for track in participant.tracks:
+                        track_sids.append(track.sid)
+
+                    identity_to_tracks[participant.identity] = track_sids
+
+                # print(identity_to_tracks)
+                for identity, track_sids in identity_to_tracks.items():
+                    print(f"{identity}: {track_sids}")
+                # language Set
+                languages = set()
+
+                # Group users by their metadata group
+                users_by_group =  {}
+
+                for user in users:
+                    metadata = json.loads(user.metadata)
+                    language = metadata.get("language")
+                    if language:
+                        languages.add(metadata.get("language"))
+                        if language not in users_by_group:
+                            users_by_group[language] = []
+                        users_by_group[language].append(user)
+
+                # convert language set to list -> always assumed to be of size 2
+                language_list = list(languages)
+                # Go through every user and their group and unsubsribe from other group users, also unsubcribe to own group agents
+                group1user = users_by_group[language_list[0]]
+                group1agent = ""
+
+                for u1 in group1user:
+                    if json.loads(u1.metadata).get("agent_identity") is not None:
+                        group1agent=json.loads(u1.metadata).get("agent_identity")
+                        break
+
+                group2user = users_by_group[language_list[1]]
+                group2agent = ""
+                for u2 in group2user:
+                    if json.loads(u2.metadata).get("agent_identity") is not None:
+                        group2agent=json.loads(u2.metadata).get("agent_identity")
+                        break
+
+                tracks_to_unsub = []
+                for u1 in group1user:
+                    tracks_to_unsub = []
+                    for u2 in group2user:
+                        tracks_to_unsub.extend(identity_to_tracks[u2.identity])
+                        tracks_to_unsub.extend(identity_to_tracks[group1agent])
+
+                    for u11 in group1user:
+                        if u11.identity != u1.identity:
+                            tracks_to_unsub.extend(identity_to_tracks[u11.identity])
+
+                    print(f"{u1.identity}:{tracks_to_unsub}")
+                    await room_service.update_subscriptions(
+                        api.room_service.UpdateSubscriptionsRequest(
+                            room=room_name,
+                            identity=u1.identity,
+                            track_sids=tracks_to_unsub,
+                            subscribe=False
+                        ))
+                
+                for u2 in group2user:
+                    tracks_to_unsub = []
+                    for u1 in group1user:
+                        tracks_to_unsub.extend(identity_to_tracks[u1.identity])
+                        tracks_to_unsub.extend(identity_to_tracks[group2agent])
+
+                    for u22 in group2user:
+                        if u22.identity != u2.identity:
+                            tracks_to_unsub.extend(identity_to_tracks[u22.identity])
+
+                    print(f"{u2.identity}:{tracks_to_unsub}")
+                    await room_service.update_subscriptions(
+                        api.room_service.UpdateSubscriptionsRequest(
+                            room=room_name,
+                            identity=u2.identity,
+                            track_sids=tracks_to_unsub,
+                            subscribe=False
+                        ))
+                    
+                print("Sucessfully selectively muted particpants")
+
+                # for user in users:
+                #     for track_publication in user.tracks:
+                #             print(track_publication)
+                #         # Check if track exists, is audio, and is subscribed
+                #             try:
+                #                 stream = rtc.AudioStream.from_track(
+                #                     track=track_publication.sid,
+                #                     noise_cancellation=noise_cancellation.BVC(),
+                #                 )
+                #                 print(f"Applied noise cancellation to {participant.identity}")
+                #                 # Process the stream as needed
+                                
+                #             except Exception as e:
+                #                 print(f"Error applying noise cancellation to {participant.identity}: {e}")
+
+                # break
+            except Exception as e:
+                print(f"Error during subscription update:")
+                traceback.print_exc()
+            finally:
+                await lkapi.aclose()
+
+async def human_int_sub_swap(room_name:str,lang:str):
+    # Prereq:
+    # Human Interpreter Present
+    # When a new user joins the room
+    
+    # Function 
+    
+    # Changes the language speaker that the interpreter is listening to
+
+    # Needs to subscribe to lang group (first speaker)
+
+    # Needs to unsub from other lang group users
+
+    # Need a list of the users separated by their language groups
+    lkapi = api.LiveKitAPI()
+    room_service = lkapi.room
+    response = await room_service.list_participants(
+        api.room_service.ListParticipantsRequest(room=room_name)
+    )
+    interpter_id = ""
+
+    participants = response.participants
+    users = []
+    for participant in participants:
+        if "role" in participant.metadata:
+            if not json.loads(participant.metadata).get("isInterpreter"):
+                users.append(participant)
+            elif json.loads(participant.metadata).get("isInterpreter"):
+                interpter_id = participant.identity
+
+    identity_to_tracks = {}
+    response = await room_service.list_participants(
+        api.room_service.ListParticipantsRequest(room=room_name)
+    )
+    participants = response.participants
+
+    for participant in participants:
+        track_sids = []
+
+        for track in participant.tracks:
+            track_sids.append(track.sid)
+
+        identity_to_tracks[participant.identity] = track_sids
+
+    # language Set
+    languages = set()
+
+    # Group users by their metadata group
+
+    users_by_group =  {}
+
+    for user in users:      
+        metadata = json.loads(user.metadata)
+        language = metadata.get("language")
+        if language:
+            languages.add(metadata.get("language"))
+            if language not in users_by_group:
+                users_by_group[language] = []
+            users_by_group[language].append(user)
+
+    # convert language set to list -> always assumed to be of size 2
+    language_list = list(languages)
+    # Go through every user and their group and unsubsribe from other group users, also unsubcribe to own group agents
+    group1user = users_by_group[language_list[0]]
+    group2user = users_by_group[language_list[1]]
+    tracks_to_unsub = []
+    tracks_to_sub = []
+    if language_list[0] == lang:
+        for i in range(len(group1user)):
+            if i == 0:
+                tracks_to_sub.extend(identity_to_tracks[group1user[i].identity])
+            else:
+                tracks_to_unsub.extend(identity_to_tracks[group1user[i].identity])
+        for i in range(len(group2user)):
+            tracks_to_unsub.extend(identity_to_tracks[group2user[i].identity])
+    elif language_list[1] == lang:
+        for i in range(len(group2user)):
+            if i == 0:
+                tracks_to_sub.extend(identity_to_tracks[group2user[i].identity])
+            else:
+                tracks_to_unsub.extend(identity_to_tracks[group2user[i].identity])
+        for i in range(len(group1user)):
+            tracks_to_unsub.extend(identity_to_tracks[group1user[i].identity])      
+
+    await room_service.update_subscriptions(
+            api.room_service.UpdateSubscriptionsRequest(
+            room=room_name,
+            identity=interpter_id,
+            track_sids = tracks_to_unsub,
+            subscribe=False
+            ))
+    await room_service.update_subscriptions(
+            api.room_service.UpdateSubscriptionsRequest(
+            room=room_name,
+            identity=interpter_id,
+            track_sids = tracks_to_sub,
+            subscribe=True
+            ))
+    print("Interpreter changed tracked subscribed")
+    print(f"Subscribed to tracks {tracks_to_sub}")
+    print(f"Unsubscribed to tracks {tracks_to_unsub}")
+
+    # Update the local database to show changes
+    conn = sqlite3.connect("interpreters.db")  
+    cursor = conn.cursor()  
+    cursor.execute(
+        "UPDATE room_interpreters SET int_sub_lang = ? WHERE room = ?",
+        (lang, room_name)
+    )
+    print(f"Updated db Interpreter now listening to {lang} group.")
+    conn.commit()
+    conn.close()
+    await lkapi.aclose()
+
+
+async def swap_tracks(room_name:str,lang:str,line:str):
+    print("----------------------")
+    print("Line seen: ",line)
+    print("Lang Changing to:",lang)
+    lkapi = api.LiveKitAPI()
+    room_service = lkapi.room
+
+    # Connect to the database
+    conn = sqlite3.connect("interpreters.db")
+     # Cursor
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT lang FROM room_interpreters WHERE room = ?", (room_name,))
+    row = cursor.fetchone()
+    conn.commit()
+    conn.close()
+    curr_int_lang = row
+    # First get the language metadata of interpreter
+
+    response = await room_service.list_participants(
+        api.room_service.ListParticipantsRequest(room=room_name)
+    )
+
+    interpreter = []
+    participants = response.participants
+    # This method should call the api to get a group of both groups
+    users = []
+    
+    for participant in participants:
+        metadata = {}
+        if participant.metadata:
+            metadata = json.loads(participant.metadata)
+
+        # If participant is NOT an interpreter, add to users list
+        if metadata.get("isInterpreter") is False:
+            users.append(participant)
+        elif metadata.get("isInterpreter") is True:
+            interpreter.append(participant)
+    int_track = []
+    for i in interpreter:
+        for track in i.tracks:
+            int_track.append(track.sid) 
+    # This is a checker to see if the interpreters current language metadata is different
+    if lang != curr_int_lang:
+        
+        languages = set()
+
+        # Group users by their metadata group
+
+        users_by_group =  {}
+
+        for user in users:  
+            metadata = json.loads(user.metadata)
+            language = metadata.get("language")
+            if language:
+                languages.add(metadata.get("language"))
+                if language not in users_by_group:
+                    users_by_group[language] = []
+                users_by_group[language].append(user)
+
+        # convert language set to list -> always assumed to be of size 2
+        language_list = list(languages)
+        print(language_list)
+        # Go through every user and their group and unsubsribe from other group users, also unsubcribe to own group agents
+        group1user = users_by_group[language_list[0]]
+        group2user = users_by_group[language_list[1]]
+
+        # print("Group 1:",users_by_group[language_list[0]])
+        # print("Group 2:",users_by_group[language_list[1]])
+
+
+        # Whichever group lang is passed, lang group need subscribe and other group need to unsubscribe
+        # group1 users is 1st element
+        # group2 users is 2nd element
+
+        if lang == language_list[0]:
+            for i in range(len(group1user)):
+                await room_service.update_subscriptions(
+                    api.room_service.UpdateSubscriptionsRequest(
+                    room=room_name,
+                    identity=group1user[i].identity,
+                    track_sids = int_track,
+                    subscribe=True
+                    ))
+            for i in range(len(group2user)):
+                await room_service.update_subscriptions(
+                    api.room_service.UpdateSubscriptionsRequest(
+                    room=room_name,
+                    identity=group2user[i].identity,
+                    track_sids = int_track,
+                    subscribe=False
+                    ))
+
+        elif lang == language_list[1]:
+            for i in range(len(group2user)):
+                await room_service.update_subscriptions(
+                    api.room_service.UpdateSubscriptionsRequest(
+                    room=room_name,
+                    identity=group2user[i].identity,
+                    track_sids = int_track,
+                    subscribe=True
+                    ))
+            for i in range(len(group1user)):
+                await room_service.update_subscriptions(
+                    api.room_service.UpdateSubscriptionsRequest(
+                    room=room_name,
+                    identity=group1user[i].identity,
+                    track_sids = int_track,
+                    subscribe=False
+                    ))     
+            
+        print("Swapped Users listening to interpreter!")
+        print("----------------------")
+        conn = sqlite3.connect("interpreters.db")
+            # Cursor
+        cursor = conn.cursor()
+        # Need to update the interpreter metadata so it is up to date
+        cursor.execute(
+            "UPDATE room_interpreters SET lang = ? WHERE room = ?",
+            (lang, room_name)
+        )
+        print(f"Updated db Interpreter now speaking to {lang} group.")
+        conn.commit()
+        conn.close()
+        await lkapi.aclose()
+
+
+        # The interpreter only needs to listen to 1 person from the lang track
+
+                        
+        # all human users from the lang group need to subscribe to the human interpreter
+
+        # then all human users from other group need to unsubscribe to the human interpreter
+
+
+

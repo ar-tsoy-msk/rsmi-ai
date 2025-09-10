@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "org.mskcc.rsmiai",
+      "sha256_cert_fingerprints": [
+        "48:6D:11:4C:B3:E7:89:8F:3C:B4:26:DE:44:1C:6A:59:DC:6C:C0:05:D6:11:5D:BE:8C:ED:B4:22:EB:57:1B:45"
+      ]
+    }
+  }
+]

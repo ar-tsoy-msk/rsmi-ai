@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@import "@mskcc/tokens/css/tailwind.css";
+@import "@mskcc/tokens/css/consumer.css";
+@import "@mskcc/theme-antd/dist/styles/theme.css";
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+}

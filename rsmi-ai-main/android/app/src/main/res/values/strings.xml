@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">aiRSMI</string>
+    <string name="title_activity_main">rsmi-ai</string>
+    <string name="package_name">org.mskcc.rsmiai</string>
+    <string name="custom_url_scheme">rsmiai</string>
+</resources>
