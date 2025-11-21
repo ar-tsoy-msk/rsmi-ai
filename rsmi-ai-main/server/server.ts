@@ -90,6 +90,28 @@ fastify.post("/api/start-interpreting", async function (request, reply) {
   reply.status(202).send()
 })
 
+const SwapTracksRequestSchema = z.object({
+  room: z.string(),
+  language: z.string(),
+})
+
+fastify.post("/api/swap-tracks", async function (request, reply) {
+  const { room, language } = SwapTracksRequestSchema.parse(request.body)
+
+  try {
+    await fetch(`${BACKEND_URL}/swap-tracks`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ room, language }),
+    })
+  } catch (error) {
+    fastify.log.error(error)
+    return reply.status(500).send({ error: "Request to backend failed" })
+  }
+})
+
 const NewTokenRequestSchema = z.object({
   roomName: z.string(),
   participantName: z.string(),

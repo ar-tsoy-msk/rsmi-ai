@@ -5,6 +5,8 @@ const isWeb = Capacitor.getPlatform() === "web"
 const webAppUrl = "https://rsmi.poc.azure.mskcc.org"
 
 export const config = {
+  platform: Capacitor.getPlatform(),
+  isWeb,
   defaultLocale: "en",
   languages: [
     { label: "English", value: "en" },

@@ -23,7 +23,7 @@ import { loadConnectionDetailsFx } from "./units"
 const messages = defineMessages({
   scanQrCode: {
     id: "join_meeting_screen.scan_qr_code",
-    defaultMessage: "Scan QR Code",
+    defaultMessage: "Scan QR Code to join meeting",
   },
 
   scanQrCodeInstructions: {
@@ -124,12 +124,6 @@ export function JoinMeetingScreen() {
           </IonButtons>
 
           <IonTitle>{intl.formatMessage(messages.joinMeeting)}</IonTitle>
-
-          <IonButtons slot="end">
-            <IonButton onClick={onScan}>
-              <IonIcon icon={scanOutline} />
-            </IonButton>
-          </IonButtons>
         </IonToolbar>
       </IonHeader>
 
@@ -139,8 +133,13 @@ export function JoinMeetingScreen() {
 
           <IonInputOtp value={roomId} length={6} onIonInput={onChange} type="text" shape="round" separators="3" />
 
+          <IonButton onClick={onScan} type="button" color="primary" fill="outline" expand="block" className="mb-4">
+            <IonIcon slot="start" icon={scanOutline} />
+            <div className="pl-2">{intl.formatMessage(messages.scanQrCode)}</div>
+          </IonButton>
+
           <div className="rounded-xl bg-blue-50 p-4">
-            <h4 className="mb-2 font-medium text-blue-900">{intl.formatMessage(messages.needHelp)}</h4>
+            <h4 className="!mt-0 mb-2 font-medium text-blue-900">{intl.formatMessage(messages.needHelp)}</h4>
             <ul className="space-y-1 text-sm text-blue-800">
               <li>{intl.formatMessage(messages.advice_1)}</li>
               <li>{intl.formatMessage(messages.advice_2)}</li>

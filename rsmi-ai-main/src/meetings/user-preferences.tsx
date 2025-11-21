@@ -212,7 +212,7 @@ export function UserPreferences({ roomId, onSubmit, onError, submitButtonLabel }
       </IonList>
 
       <IonButton
-        className="mt-auto"
+        className="mt-auto py-6 text-xl"
         type="submit"
         onClick={handleSubmit}
         disabled={!isValid || isSubmitting}

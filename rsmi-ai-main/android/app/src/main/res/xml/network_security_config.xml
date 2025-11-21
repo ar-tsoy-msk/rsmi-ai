@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+  <domain-config cleartextTrafficPermitted="true">
+    <!-- Allow cleartext traffic for local development -->
+    <domain includeSubdomains="true">localhost</domain>
+    <domain includeSubdomains="true">127.0.0.1</domain>
+    <domain includeSubdomains="true">10.0.2.2</domain>
+    <domain includeSubdomains="true">192.168.1.55</domain>
+  </domain-config>
+
+  <!-- Azure domain with specific certificate -->
+  <domain-config cleartextTrafficPermitted="false">
+    <domain includeSubdomains="true">rsmi.poc.azure.mskcc.org</domain>
+    <domain includeSubdomains="true">poc.azure.mskcc.org</domain>
+    <trust-anchors>
+      <!-- Trust the specific certificate first -->
+      <certificates src="@raw/poc_azure_mskcc_org" />
+      <!-- Also trust system certificates as fallback -->
+      <certificates src="system" />
+      <certificates src="user" />
+    </trust-anchors>
+  </domain-config>
+
+  <!-- Other MSKCC domains -->
+  <domain-config cleartextTrafficPermitted="false">
+    <domain includeSubdomains="true">mskcc.org</domain>
+    <domain includeSubdomains="true">azure.mskcc.org</domain>
+    <domain includeSubdomains="true">*.azure.com</domain>
+    <domain includeSubdomains="true">*.microsoft.com</domain>
+    <domain includeSubdomains="true">*.azure.microsoft.com</domain>
+    <trust-anchors>
+      <certificates src="system" />
+      <certificates src="user" />
+    </trust-anchors>
+  </domain-config>
+
+  <!-- Default configuration for other domains -->
+  <base-config cleartextTrafficPermitted="false">
+    <trust-anchors>
+      <certificates src="system" />
+      <certificates src="user" />
+    </trust-anchors>
+  </base-config>
+</network-security-config>

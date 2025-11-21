@@ -18,3 +18,9 @@
 ### Sharing not available
 
 - Some desktop browsers may not support the Share API; copy the link manually by tapping the meeting ID.
+
+### Certificate validation errors on Android
+
+- If you encounter `CertPathValidatorException` or SSL handshake errors, check the [Certificate Management](./certificate-management.md) guide.
+- The app includes automatic fallbacks for certificate issues, but updating expired certificates is recommended.
+- Common symptoms: network request failures, "trust anchor not found" errors.

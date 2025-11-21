@@ -1,7 +1,6 @@
 import { defineMessages, useIntl } from "react-intl"
 
 import { UserPreferences } from "./user-preferences"
-import { MeetingConnectionInfo } from "./meeting-connection-info"
 
 const messages = defineMessages({
   joinButton: {
@@ -20,11 +19,7 @@ export function PreJoin({ roomId, onSubmit, onError }: PreJoinProps) {
   const intl = useIntl()
 
   return (
-    <div className="lk-prejoin flex w-full flex-col gap-4">
-      <div>
-        <MeetingConnectionInfo roomId={roomId} />
-      </div>
-
+    <div className="flex w-full flex-1 flex-col gap-4 p-4">
       <UserPreferences
         roomId={roomId}
         onSubmit={onSubmit}

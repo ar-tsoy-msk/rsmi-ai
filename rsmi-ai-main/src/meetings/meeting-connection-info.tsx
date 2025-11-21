@@ -10,7 +10,7 @@ import { useUnit } from "effector-react"
 const messages = defineMessages({
   qrCodeDescription: {
     id: "meeting_id.qr_code_description",
-    defaultMessage: "Scan this code to create interpreter session",
+    defaultMessage: "Other participants can scan this code to join",
   },
 
   meetingIdTitle: {
@@ -30,20 +30,17 @@ const messages = defineMessages({
 })
 type Props = {
   roomId: string
-  description?: string
 }
 
-export const MeetingConnectionInfo = ({ roomId, description }: Props) => {
+export const MeetingConnectionInfo = ({ roomId }: Props) => {
   const intl = useIntl()
 
   const showToast = useUnit(toast)
 
   const meetingUrl = `${config.webAppUrl}/#/join?room=${roomId}`
 
-  const desc = description ?? intl.formatMessage(messages.qrCodeDescription)
-
   return (
-    <div className="mt-2 flex flex-row justify-between gap-4 rounded-lg bg-gray-100 p-2">
+    <div className="mt-2 flex flex-row items-center justify-between gap-4 rounded-lg bg-gray-100 p-2">
       <div>
         <QRCode value={meetingUrl} />
       </div>
@@ -75,7 +72,7 @@ export const MeetingConnectionInfo = ({ roomId, description }: Props) => {
         >
           {roomId}
 
-          <div className="text-sm text-gray-500">{desc}</div>
+          <div className="pt-2 text-lg text-sm text-gray-500">{intl.formatMessage(messages.qrCodeDescription)}</div>
         </div>
       </div>
     </div>

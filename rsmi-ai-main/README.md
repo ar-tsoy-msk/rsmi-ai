@@ -9,4 +9,5 @@ Welcome to the aiRSMI docs. This section provides an overview and links to deepe
 - [Meetings & LiveKit](./docs/meetings.md)
 - [Mobile & Capacitor](./docs/mobile.md)
 - [Server](./docs/server.md)
+- [Certificate Management](./docs/certificate-management.md)
 - [Troubleshooting](./docs/troubleshooting.md)

@@ -1,11 +1,11 @@
-import { createEvent, createStore, sample, combine, attach } from "effector"
+import { createEvent, createStore, sample, combine, attach, createEffect } from "effector"
 import { createGate } from "effector-react"
-import { CapacitorHttp } from "@capacitor/core"
 import { persist } from "effector-storage/local"
 
 import { type ConnectionDetails, type Language, type Role, type Voice } from "../types"
 import { config } from "../config"
 import { toastError } from "../core/toast"
+import HttpClient, { HttpError } from "../lib/http"
 
 type RoomGateValue = {
   roomId: string
@@ -77,24 +77,22 @@ export const loadConnectionDetailsFx = attach({
   effect: async (preferences, params: { roomName: string }) => {
     const { username, language, voice, isInterpreter } = preferences
 
-    const resp = await CapacitorHttp.request({
-      url: `${config.api}/tokens`,
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      data: {
+    const response = await HttpClient.post(
+      `${config.api}/tokens`,
+      {
         roomName: params.roomName,
         participantName: username,
         metadata: JSON.stringify({ language, voice, isInterpreter }),
       },
-    })
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        timeout: 30000,
+      },
+    )
 
-    if (resp.status !== 200) {
-      throw new Error(resp.data)
-    }
-
-    return resp.data
+    return response.data
   },
 })
 
@@ -120,19 +118,18 @@ const startInterpretingFx = attach({
     const { roomName } = connectionDetails
     const { voice } = userPreferences
 
-    const resp = await CapacitorHttp.request({
-      url: `${config.api}/start-interpreting`,
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    await HttpClient.post(
+      `${config.api}/start-interpreting`,
+      {
+        roomName,
+        voice,
       },
-      data: { roomName, voice },
-    })
-
-    if (resp.status >= 300) {
-      const message = ["Failed to start interpreting.", resp.data?.error].filter(Boolean).join("\n")
-      throw new Error(message)
-    }
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    )
   },
 })
 
@@ -145,6 +142,64 @@ sample({
 // toast on error
 sample({
   clock: startInterpretingFx.failData,
-  fn: (error) => error.message ?? "Failed to start interpreting",
+  fn: (error) => {
+    console.log({ error })
+    if (typeof error === "string") {
+      return error
+    }
+
+    const defaultMessage = "Failed to start interpreting"
+
+    if (error instanceof HttpError) {
+      return error.response?.error ?? defaultMessage
+    }
+
+    if (error instanceof Error) {
+      return error.message ?? defaultMessage
+    }
+
+    return Reflect.get(error, "error") ?? defaultMessage
+  },
   target: toastError,
+})
+
+export const $interpreterLanguage = createStore("en")
+
+type SwapTracksParams = {
+  room: string
+  previousLanguage: string
+  language: string
+}
+
+export const swapTracksFx = createEffect(async (params: SwapTracksParams) => {
+  await HttpClient.post(
+    `${config.api}/swap-tracks`,
+    {
+      room: params.room,
+      language: params.language,
+    },
+    {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    },
+  )
+})
+
+sample({
+  clock: swapTracksFx,
+  fn: ({ language }) => language,
+  target: $interpreterLanguage,
+})
+
+sample({
+  clock: swapTracksFx.failData,
+  fn: (error) => error.message ?? "Failed to swap tracks",
+  target: toastError,
+})
+
+sample({
+  clock: swapTracksFx.fail,
+  fn: ({ params }) => params.previousLanguage,
+  target: $interpreterLanguage,
 })

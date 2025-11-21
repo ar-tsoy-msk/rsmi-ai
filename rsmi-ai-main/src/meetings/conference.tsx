@@ -20,15 +20,22 @@ import {
   type Participant,
 } from "livekit-client"
 import { useUnit } from "effector-react"
-import { IonButton, IonContent, IonIcon, useIonAlert } from "@ionic/react"
-import { cloudOfflineOutline, cloudDoneOutline, volumeMediumOutline, volumeMuteOutline } from "ionicons/icons"
+import { IonButton, IonContent, IonIcon, useIonAlert, useIonLoading } from "@ionic/react"
+
+import { volumeMediumOutline, volumeMuteOutline } from "ionicons/icons"
 import { defineMessages, useIntl } from "react-intl"
 import Logo from "@mskcc/fundamentals/dist/logo/assets/logo-stacked-sans-large-navy.png"
 import { twMerge } from "tailwind-merge"
 
-import { type ConnectionDetails, type Role } from "../types"
+import { type ConnectionDetails, type Language, type Role } from "../types"
 import { config } from "../config"
-import { $audioDeviceId, audioDeviceIdChanged, resetConnectionDetails } from "./units"
+import {
+  $audioDeviceId,
+  $interpreterLanguage,
+  audioDeviceIdChanged,
+  resetConnectionDetails,
+  swapTracksFx,
+} from "./units"
 import { toast } from "../core/toast"
 import { MeetingConnectionInfo } from "./meeting-connection-info"
 
@@ -41,7 +48,7 @@ const conferenceMessages = defineMessages({
 
 type Props = {
   connectionDetails: ConnectionDetails
-  onExit: () => void
+  onExit?: () => void
 }
 
 export function Conference(props: Props) {
@@ -99,19 +106,10 @@ export function Conference(props: Props) {
     room.on(RoomEvent.MediaDevicesError, onError)
 
     let isLocalDoctor = false
-    const tryParseRole = (metadata?: string | null): string | undefined => {
-      if (!metadata) return undefined
-      try {
-        const parsed = JSON.parse(metadata)
-        return parsed?.role
-      } catch {
-        return undefined
-      }
-    }
 
     const onParticipantDisconnected = (participant: Participant) => {
-      const remoteRole = tryParseRole(participant?.metadata)
-      if (!isLocalDoctor && remoteRole === "doctor") {
+      const meta = tryParse(participant?.metadata)
+      if (!isLocalDoctor && meta?.role === "doctor") {
         // doctor left, end meeting for others
         try {
           room.disconnect()
@@ -135,8 +133,8 @@ export function Conference(props: Props) {
           onError(error as Error)
         }
         // determine local role once connected
-        const localRole = tryParseRole(room.localParticipant.metadata)
-        isLocalDoctor = localRole === "doctor"
+        const meta = tryParse(room.localParticipant.metadata)
+        isLocalDoctor = meta?.role === "doctor"
       })
       .catch((error) => {
         onError(error)
@@ -161,7 +159,7 @@ export function Conference(props: Props) {
   const handleExit = () => {
     room.disconnect()
     resetDetails()
-    props.onExit()
+    props.onExit?.()
   }
 
   return (
@@ -176,6 +174,10 @@ const messages = defineMessages({
     id: "conference.welcome",
     defaultMessage: "You have joined the interpreter",
   },
+  noAgent: {
+    id: "conference.no_agent",
+    defaultMessage: "connecting...",
+  },
   exit: {
     id: "conference.exit",
     defaultMessage: "Quit",
@@ -187,6 +189,10 @@ const messages = defineMessages({
   cancel: {
     id: "conference.cancel",
     defaultMessage: "Cancel",
+  },
+  loading: {
+    id: "conference.loading",
+    defaultMessage: "We are connecting you to a AI RSMI Interpreter",
   },
 })
 
@@ -209,6 +215,33 @@ const rolesMessages = defineMessages<Role>({
   },
 })
 
+const languageMessages = defineMessages<Language>({
+  en: {
+    id: "conference.english",
+    defaultMessage: "English",
+  },
+  es: {
+    id: "conference.spanish",
+    defaultMessage: "Spanish",
+  },
+  zh: {
+    id: "conference.chinese",
+    defaultMessage: "Chinese",
+  },
+  ru: {
+    id: "conference.russian",
+    defaultMessage: "Russian",
+  },
+  ar: {
+    id: "conference.arabic",
+    defaultMessage: "Arabic",
+  },
+  bn: {
+    id: "conference.bengali",
+    defaultMessage: "Bengali",
+  },
+})
+
 type ContentProps = {
   onExit: () => void
   roomId: string
@@ -216,18 +249,57 @@ type ContentProps = {
 
 function Content({ onExit, roomId }: ContentProps) {
   const intl = useIntl()
+  const [present, dismiss] = useIonLoading()
+
   const [presentAlert] = useIonAlert()
 
   const audioTracks = useTracks([Track.Source.Microphone])
 
   const participants = useParticipants()
 
-  const info = useMemo(() => getParticipantsInfo(participants), [participants])
+  const pInfo = useMemo(() => getParticipantsInfo(participants), [participants])
+  const hasAtLeastOneAgent = useMemo(() => pInfo.agents.length > 0, [pInfo.agents])
 
   const { localParticipant, isMicrophoneEnabled } = useLocalParticipant()
 
-  const isLocalHasAgent = info.info.some((i) => i.participant.identity === localParticipant?.identity && i.hasAgent)
-  const hasInterpreter = info.info.some((i) => i.role === "interpreter")
+  const isLocalHasAgent = pInfo.info.some((i) => i.participant.identity === localParticipant?.identity && i.hasAgent)
+  const hasInterpreter = pInfo.info.some((i) => i.role === "interpreter")
+
+  const isLoading = useMemo(() => {
+    if (hasInterpreter) {
+      return false
+    }
+
+    if (pInfo.info.length < 2) {
+      return false
+    }
+
+    const languages = new Set<Language>(["en"])
+    pInfo.info.forEach((info) => {
+      if (info.language) {
+        languages.add(info.language)
+      }
+    })
+
+    const numberOfLanguages = languages.size
+    const numberOfAgents = pInfo.agents.length
+
+    // check if we have enough agents: >= 2 and we have 2 languages (en + another)
+    if (numberOfAgents >= 2 && numberOfLanguages === 2) {
+      return false
+    }
+
+    return true
+  }, [hasInterpreter, pInfo.agents, pInfo.info])
+
+  useEffect(() => {
+    if (isLoading) {
+      present(intl.formatMessage(messages.loading))
+      return
+    }
+
+    dismiss()
+  }, [isLoading, present, dismiss, intl])
 
   useEffect(() => {
     if (hasInterpreter) {
@@ -245,6 +317,21 @@ function Content({ onExit, roomId }: ContentProps) {
     }
   }, [hasInterpreter, isLocalHasAgent, isMicrophoneEnabled, localParticipant])
 
+  const isLocalDoctor = isDoctor(localParticipant)
+  const isLocalInterpreter = isInterpreter(localParticipant)
+
+  const patientLanguages = useMemo(() => {
+    const patients = pInfo.info.filter((x) => x.role === "patient")
+    const filtered = patients.map((x) => x.language).filter((x) => x && x !== "en") as Language[]
+
+    return filtered
+  }, [pInfo.info])
+
+  const interpreterLanguages = useUnit({
+    value: $interpreterLanguage,
+    swap: swapTracksFx,
+  })
+
   return (
     <>
       {audioTracks.map((trackRef) => (
@@ -253,23 +340,65 @@ function Content({ onExit, roomId }: ContentProps) {
 
       <IonContent className="ion-padding" fullscreen>
         <div className="flex h-full flex-col pt-6">
-          <MeetingConnectionInfo roomId={roomId} description={intl.formatMessage(messages.welcome)} />
+          {isLocalDoctor && <MeetingConnectionInfo roomId={roomId} />}
 
-          <div className="flex flex-col gap-4 py-4">
-            {info.info.map((i) => {
+          <div className="flex flex-col gap-4 overflow-y-auto py-4 pb-40">
+            {pInfo.info.map((i) => {
               if (!i.name) {
                 return null
               }
 
-              return <ParticipantCard key={i.participant.identity} info={i} />
+              return <ParticipantCard key={i.participant.identity} info={i} hasAtLeastOneAgent={hasAtLeastOneAgent} />
             })}
           </div>
 
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-50">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10">
             <img src={Logo} alt="Arrow Large Black" className="max-h-40 w-auto" />
           </div>
 
-          <div className="fixed right-0 bottom-20 left-0 flex flex-col gap-4 bg-white p-4">
+          <div className="fixed right-0 bottom-20 left-0 flex flex-col gap-4 p-4">
+            {isLocalInterpreter && patientLanguages.length > 0 && (
+              <div className="mt-2 mb-4 flex flex-row items-center overflow-hidden rounded-t-lg rounded-b-lg">
+                <IonButton
+                  className="flex-1"
+                  expand="full"
+                  size="large"
+                  onClick={() =>
+                    interpreterLanguages.swap({
+                      room: roomId,
+                      previousLanguage: interpreterLanguages.value,
+                      language: "en",
+                    })
+                  }
+                  color={interpreterLanguages.value === "en" ? "primary" : "light"}
+                >
+                  {intl.formatMessage(languageMessages.en)}
+                </IonButton>
+
+                {patientLanguages.map((language) => (
+                  <IonButton
+                    key={language}
+                    className={twMerge(
+                      "flex-1",
+                      interpreterLanguages.value === language && "rounded-r-lg rounded-b-lg",
+                    )}
+                    expand="full"
+                    size="large"
+                    onClick={() =>
+                      interpreterLanguages.swap({
+                        room: roomId,
+                        previousLanguage: interpreterLanguages.value,
+                        language,
+                      })
+                    }
+                    color={interpreterLanguages.value === language ? "primary" : "light"}
+                  >
+                    {intl.formatMessage(languageMessages[language])}
+                  </IonButton>
+                ))}
+              </div>
+            )}
+
             <IonButton
               color="danger"
               onClick={() =>
@@ -292,19 +421,18 @@ function Content({ onExit, roomId }: ContentProps) {
   )
 }
 
-function ParticipantCard({ info }: { info: ParticipantInfo }) {
+function ParticipantCard({ info, hasAtLeastOneAgent }: { info: ParticipantInfo; hasAtLeastOneAgent: boolean }) {
   const intl = useIntl()
   const isSpeaking = useIsSpeaking(info.participant)
 
   return (
-    <div className="flex flex-row items-center gap-4">
-      <IonIcon
-        className={twMerge("text-xl", info.hasAgent ? "text-green-500" : "text-gray-500")}
-        icon={info.hasAgent ? cloudDoneOutline : cloudOfflineOutline}
+    <div className="p flex flex-row items-center gap-4">
+      <div
+        className={twMerge("h-4 w-4 rounded-full", hasAtLeastOneAgent ? "bg-green-600" : "animate-pulse bg-gray-400")}
       />
 
-      <div className="flex flex-col">
-        <div className="text-lg font-bold">{info.name}</div>
+      <div className="flex flex-1 flex-col">
+        <div className="text-2xl font-bold">{info.name}</div>
         {info.role && <div className="text-sm text-gray-500">{intl.formatMessage(rolesMessages[info.role])}</div>}
       </div>
 
@@ -312,8 +440,13 @@ function ParticipantCard({ info }: { info: ParticipantInfo }) {
         <div className="flex flex-row items-center gap-2">
           {info.agent?.name}
 
+          {!hasAtLeastOneAgent && <div className="text-sm text-gray-500">{intl.formatMessage(messages.noAgent)}</div>}
           {info.isMuted && <IonIcon icon={volumeMuteOutline} className="text-xl text-gray-500" />}
-          {isSpeaking && <IonIcon icon={volumeMediumOutline} className="animate-pulse text-xl text-green-500" />}
+
+          <IonIcon
+            icon={volumeMediumOutline}
+            className={twMerge("ml-auto animate-pulse text-xl text-green-500", !isSpeaking && "invisible")}
+          />
         </div>
       </div>
     </div>
@@ -343,6 +476,11 @@ function isDoctor(participant: Participant) {
   return meta?.role === "doctor"
 }
 
+function isInterpreter(participant: Participant) {
+  const meta = tryParse(participant.metadata)
+  return meta?.isInterpreter
+}
+
 type ParticipantInfo = {
   name?: string
   role?: Role
@@ -350,6 +488,7 @@ type ParticipantInfo = {
   participant: Participant
   agent: Participant | undefined
   isMuted: boolean
+  language?: Language
 }
 
 function getParticipantsInfo(participants: Participant[]) {
@@ -379,6 +518,7 @@ function getParticipantsInfo(participants: Participant[]) {
       participant: h,
       agent,
       isMuted,
+      language: meta?.language as Language,
     }
   })
 
