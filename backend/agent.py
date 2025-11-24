@@ -52,7 +52,7 @@ class Assistant(Agent):
 async def entrypoint(ctx: agents.JobContext):
     voice = os.environ.get("AGENT_VOICE", "coral")
     gate = AgentBusyGate() 
-    language = os.environ.get("LANGUAGE","en")
+    room = os.environ.get("ROOM_NAME")
     language = lang_dict[language]
     other_language = os.environ.get("OTHER_LANGUAGE","en")
     other_language = lang_dict[other_language]
@@ -65,7 +65,8 @@ async def entrypoint(ctx: agents.JobContext):
             target_languages= [other_language],
             primary_language = language,
             output_language = other_language,
-            gate = gate
+            gate = gate,
+            room = room
     ),
 
         llm=PassThroughLLM(),

@@ -23,10 +23,14 @@ import azure.cognitiveservices.speech as speechsdk
 from dataclasses import dataclass
 import queue
 import threading
+import datetime
 
 logger = logging.getLogger(__name__)
 SAMPLE_RATE = 16000
 NUM_CHANNELS = 1
+from dotenv import load_dotenv
+
+load_dotenv()
 
 @dataclass
 class TranslationResult:
@@ -103,7 +107,8 @@ class AzureTranslationStream(stt_api.SpeechStream):
         gate: "AgentBusyGate | None" = None,
         source_languages: List[str] = None,
         target_languages: List[str] = None,
-        output_language: str = None
+        output_language: str = None,
+        room: str = None
     ):
         super().__init__(stt=stt, conn_options=conn_options, sample_rate=sample_rate)
         self._gate = gate
@@ -111,12 +116,13 @@ class AzureTranslationStream(stt_api.SpeechStream):
         
         # Copy config from parent STT
         self._speech_key = stt._speech_key
-        # self._service_endpoint = stt._service_endpoint
+        self._service_endpoint = stt._service_endpoint
         self._service_region = stt._service_region
         self._source_languages = source_languages or stt._source_languages
         self._target_languages = target_languages or stt._target_languages
         self._primary_language = stt._primary_language
         self._output_language = output_language
+        self._room = stt._room
         
         # Transcript queue for TTS coordination
         self._transcript_queue = asyncio.Queue(maxsize=50)
@@ -215,12 +221,22 @@ class AzureTranslationStream(stt_api.SpeechStream):
         """Setup Azure Translation Recognizer with callbacks"""
         # Create translation config
         translation_config = speechsdk.translation.SpeechTranslationConfig(
-            subscription=self._speech_key,
-            region=self._service_region,
+            subscription= os.environ.get("AZURE_TRANSLATION_KEY"),
+            # endpoint=self._service_endpoint,
+            endpoint = os.environ.get("AZURE_TRANSLATION_ENDPOINT")
+            # region=self._service_region,
         )
-        translation_config.set_property(
-            speechsdk.PropertyId.Speech_SegmentationSilenceTimeoutMs, "100"
-        )
+        # private_base_url = "wss://ai-speech-rsmi-poc.cognitiveservices.azure.com"
+    
+        # translation_config.set_property(
+        #     speechsdk.PropertyId.SpeechServiceConnection_Host,
+        #     "ai-speech-rsmi-poc.cognitiveservices.azure.com"
+        # )
+
+        # translation_config.set_property(
+        #     speechsdk.PropertyId.Speech_SegmentationSilenceTimeoutMs, "100"
+        # )
+        translation_config.set_property(speechsdk.PropertyId.Speech_SegmentationStrategy, "Semantic") 
         
         # Set primary language if single language mode
         if len(self._source_languages) == 1:
@@ -458,11 +474,7 @@ class AzureTranslationStream(stt_api.SpeechStream):
                         # if result_type in ('interim', 'final'):
                         #     if count_conversational_punctuations(text_to_send)- self._current_accumulated_puncutations >= 3:
 
-                            
-
-
-
-
+                        
 
                         # if result_type == 'final' or result_type == 'interim':
                         if result_type == 'final':
@@ -476,6 +488,14 @@ class AzureTranslationStream(stt_api.SpeechStream):
                                 ],
                             )
                             self._enqueue_or_emit(speech_event)
+                            
+                            transcript_path = f"transcripts/{self._room}.txt"
+                            # timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                            # line = f"[{timestamp}]: {source_text} ({text_to_send})\n"
+                            line = f"{source_text} ({text_to_send})\n"
+                            with open(transcript_path, "a", encoding="utf-8") as f:
+                                f.write(line)
+
 
                     else:
                         logger.info(f"Wrong Language..ignoring")
@@ -519,13 +539,14 @@ class AzureTranslationSTT(stt_api.STT):
         self,
         *,
         speech_key: Optional[str] = None,
-        # service_endpoint: Optional[str] = None,
+        service_endpoint: Optional[str] = None,
         service_region: Optional[str] = None,
         source_languages: List[str] = None,
         target_languages: List[str] = None,
         primary_language: str = None,
         output_language: str = None,
         gate: "AgentBusyGate | None" = None,
+        room: str = None,
     ):
         super().__init__(
             capabilities=stt_api.STTCapabilities(
@@ -535,13 +556,14 @@ class AzureTranslationSTT(stt_api.STT):
         )
         
         self._speech_key = speech_key or os.getenv("AZURE_TRANSLATION_MODEL_KEY")
-        # self._service_endpoint = service_endpoint or os.getenv("AZURE_TRANSLATION_MODEL_ENDPOINT")
-        self._service_region = service_region or os.getenv("AZURE_SERVICE_REGION", "eastus")
+        self._service_endpoint = service_endpoint or os.getenv("AZURE_TRANSLATION_MODEL_ENDPOINT")
+        self._service_region = service_region or os.getenv("AZURE_SERVICE_REGION", "eastus2")
         self._source_languages = source_languages or ["en-US", "zh-CN"]
         self._target_languages = target_languages or ["en-US"]
         self._primary_language = primary_language
         self._output_language = output_language
         self._gate = gate
+        self._room = room
         
         if not self._speech_key:
             raise ValueError("AZURE_SPEECH_KEY is required")
@@ -580,7 +602,8 @@ class AzureTranslationSTT(stt_api.STT):
             gate=self._gate,
             source_languages=self._source_languages,
             target_languages=self._target_languages,
-            output_language= self._output_language
+            output_language= self._output_language,
+            room = self._room
         )
 
 

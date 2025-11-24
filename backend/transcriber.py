@@ -78,65 +78,71 @@ class Transcriber(Agent):
         user_transcript = new_message.text_content
         speaker = self.participant_identity.split("__")[0]
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        
-        # Derive room name from chat_ctx if available
-        transcript_path = os.path.join(TRANSCRIPT_DIR, f"{self.room_name}.txt")
-        
-        line = f"[{timestamp}] {speaker}: {user_transcript}\n"
 
-        with open(transcript_path, "a", encoding="utf-8") as f:
-            f.write(line)
-            try:
-                print(line)
-                # DB work
-                conn = sqlite3.connect("interpreters.db")
-                cursor = conn.cursor()
-                # ✅ use self.room_name consistently
-                cursor.execute(
-                    "SELECT interpreter_identity, lang, lang_set, int_sub_lang "
-                    "FROM room_interpreters WHERE room = ?",
-                    (self.room_name,)
-                )
-                conn.commit()
-                row = cursor.fetchone()
-                if row:
-                    name, lang, lang_set, int_lang_sub = row
-                    print(f"Interpreter: {name}, Language: {lang}, Language Pair: {lang_set}")
-                else:
-                    name = lang = lang_set = int_lang_sub = ""
-                    print("No interpreter found for that room.")
+        # Add a checker here to see if there is a human interpreter in the room or not, if there is then we use this transcript, if not then we skip
+        conn = sqlite3.connect("interpreters.db")
+        cursor = conn.cursor()
+        cursor.execute("SELECT lang FROM room_interpreters WHERE room = ?", (self.room_name,))
+        row = cursor.fetchone()
+        if row:
+            # Derive room name from chat_ctx if available
+            transcript_path = os.path.join(TRANSCRIPT_DIR, f"{self.room_name}.txt")
+            
+            line = f"[{timestamp}] {speaker}: {user_transcript}\n"
 
-                # Language detection
-                detected_lang = detect_iso6391(user_transcript)
-                print(f"{timestamp}: Detected {detected_lang} spoken in room by {speaker}")
-
-                # Routing logic
-                if name:
-                    # if name in speaker:
-                    #     # interpreter spoke
-                    #     if detected_lang != lang:
-                    #         if detected_lang in lang_set:
-                    #             await swap_tracks(self.room_name, detected_lang, f"{speaker}: {user_transcript}\n")
-                    # else:
-                    #     # patient/provider spoke
-                    #     if detected_lang != int_lang_sub:
-                    #         if detected_lang in lang_set:
-                    #             await human_int_sub_swap(self.room_name, detected_lang)
-                    if not(name in speaker):
-                        if detected_lang != int_lang_sub:
-                            if detected_lang in lang_set:
-                                await human_int_sub_swap(self.room_name, detected_lang)
-            except Exception:
-                # ✅ surface errors so you see why “nothing happens”
-                logger.exception("on_user_turn_completed post-write logic failed")
-            finally:
+            with open(transcript_path, "a", encoding="utf-8") as f:
+                f.write(line)
                 try:
-                    conn.close()
-                except Exception:
-                    pass
+                    print(line)
+                    # DB work
+                    conn = sqlite3.connect("interpreters.db")
+                    cursor = conn.cursor()
+                    # ✅ use self.room_name consistently
+                    cursor.execute(
+                        "SELECT interpreter_identity, lang, lang_set, int_sub_lang "
+                        "FROM room_interpreters WHERE room = ?",
+                        (self.room_name,)
+                    )
+                    conn.commit()
+                    row = cursor.fetchone()
+                    if row:
+                        name, lang, lang_set, int_lang_sub = row
+                        print(f"Interpreter: {name}, Language: {lang}, Language Pair: {lang_set}")
+                    else:
+                        name = lang = lang_set = int_lang_sub = ""
+                        print("No interpreter found for that room.")
 
-        logger.info(line.strip())
-        raise StopResponse()
+                    # Language detection
+                    detected_lang = detect_iso6391(user_transcript)
+                    print(f"{timestamp}: Detected {detected_lang} spoken in room by {speaker}")
+
+                    # Routing logic
+                    if name:
+                        # if name in speaker:
+                        #     # interpreter spoke
+                        #     if detected_lang != lang:
+                        #         if detected_lang in lang_set:
+                        #             await swap_tracks(self.room_name, detected_lang, f"{speaker}: {user_transcript}\n")
+                        # else:
+                        #     # patient/provider spoke
+                        #     if detected_lang != int_lang_sub:
+                        #         if detected_lang in lang_set:
+                        #             await human_int_sub_swap(self.room_name, detected_lang)
+                        if not(name in speaker):
+                            if detected_lang != int_lang_sub:
+                                if detected_lang in lang_set:
+                                    await human_int_sub_swap(self.room_name, detected_lang)
+                except Exception:
+                    # ✅ surface errors so you see why “nothing happens”
+                    logger.exception("on_user_turn_completed post-write logic failed")
+                finally:
+                    try:
+                        conn.close()
+                    except Exception:
+                        pass
+
+            logger.info(line.strip())
+            raise StopResponse()
 
 class MultiUserTranscriber:
     def __init__(self, ctx: JobContext, vad):
