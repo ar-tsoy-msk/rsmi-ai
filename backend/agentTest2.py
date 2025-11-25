@@ -5,7 +5,6 @@ import re
 from livekit.agents import (
     NOT_GIVEN,
     Agent,
-    AgentFalseInterruptionEvent,
     AgentSession,
     JobContext,
     JobProcess,
