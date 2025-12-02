@@ -24,6 +24,10 @@ import zh from "../lang/zh.json"
 import ru from "../lang/ru.json"
 import ar from "../lang/ar.json"
 import bn from "../lang/bn.json"
+import { SelectRoleScreen } from "./home/select-role-screen.tsx"
+import { SelectLanguageScreen } from "./home/select-language-screen.tsx"
+import LanguageMenu from "./components/language-menu.tsx"
+import SettingsMenu from "./components/settings-menu.tsx"
 
 const messages: Record<string, Record<string, string>> = {
   en,
@@ -43,12 +47,17 @@ export function App() {
         <IonApp>
           <IonReactHashRouter>
             <DeepLinking />
-            <IonRouterOutlet>
+            <IonRouterOutlet id="main-content">
               <Route path="/" exact component={HomeScreen} />
+              <Route path="/select-language" component={SelectLanguageScreen} />
+              <Route path="/select-role" component={SelectRoleScreen} />
               <Route path="/settings" component={SettingsScreen} />
               <Route path="/meetings/:id" exact component={MeetingScreen} />
               <Route path="/join" component={JoinMeetingScreen} />
             </IonRouterOutlet>
+
+            <SettingsMenu />
+            <LanguageMenu />
 
             <RouterHistoryHolder />
             <ToastHolder />

@@ -33,6 +33,7 @@ import {
   $audioDeviceId,
   $interpreterLanguage,
   audioDeviceIdChanged,
+  interruptAIFx,
   resetConnectionDetails,
   swapTracksFx,
 } from "./units"
@@ -194,9 +195,13 @@ const messages = defineMessages({
     id: "conference.loading",
     defaultMessage: "We are connecting you to a AI RSMI Interpreter",
   },
+  interrupt: {
+    id: "conference.interrupt",
+    defaultMessage: "Interrupt AI Interpreter",
+  },
 })
 
-const rolesMessages = defineMessages<Role>({
+const rolesMessages = defineMessages({
   doctor: {
     id: "conference.doctor",
     defaultMessage: "Doctor",
@@ -332,6 +337,12 @@ function Content({ onExit, roomId }: ContentProps) {
     swap: swapTracksFx,
   })
 
+  const interruptAI = useUnit(interruptAIFx)
+
+  const onInterruptAI = async () => {
+    await interruptAI()
+  }
+
   return (
     <>
       {audioTracks.map((trackRef) => (
@@ -357,46 +368,53 @@ function Content({ onExit, roomId }: ContentProps) {
           </div>
 
           <div className="fixed right-0 bottom-20 left-0 flex flex-col gap-4 p-4">
-            {isLocalInterpreter && patientLanguages.length > 0 && (
-              <div className="mt-2 mb-4 flex flex-row items-center overflow-hidden rounded-t-lg rounded-b-lg">
-                <IonButton
-                  className="flex-1"
-                  expand="full"
-                  size="large"
-                  onClick={() =>
-                    interpreterLanguages.swap({
-                      room: roomId,
-                      previousLanguage: interpreterLanguages.value,
-                      language: "en",
-                    })
-                  }
-                  color={interpreterLanguages.value === "en" ? "primary" : "light"}
-                >
-                  {intl.formatMessage(languageMessages.en)}
+            {isLocalInterpreter && (
+              <>
+                <IonButton fill="outline" onClick={onInterruptAI}>
+                  {intl.formatMessage(messages.interrupt)}
                 </IonButton>
+                {patientLanguages.length > 0 && (
+                  <div className="mt-2 mb-4 flex flex-row items-center overflow-hidden rounded-t-lg rounded-b-lg">
+                    <IonButton
+                      className="flex-1"
+                      expand="full"
+                      size="large"
+                      onClick={() =>
+                        interpreterLanguages.swap({
+                          room: roomId,
+                          previousLanguage: interpreterLanguages.value,
+                          language: "en",
+                        })
+                      }
+                      color={interpreterLanguages.value === "en" ? "primary" : "light"}
+                    >
+                      {intl.formatMessage(languageMessages.en)}
+                    </IonButton>
 
-                {patientLanguages.map((language) => (
-                  <IonButton
-                    key={language}
-                    className={twMerge(
-                      "flex-1",
-                      interpreterLanguages.value === language && "rounded-r-lg rounded-b-lg",
-                    )}
-                    expand="full"
-                    size="large"
-                    onClick={() =>
-                      interpreterLanguages.swap({
-                        room: roomId,
-                        previousLanguage: interpreterLanguages.value,
-                        language,
-                      })
-                    }
-                    color={interpreterLanguages.value === language ? "primary" : "light"}
-                  >
-                    {intl.formatMessage(languageMessages[language])}
-                  </IonButton>
-                ))}
-              </div>
+                    {patientLanguages.map((language) => (
+                      <IonButton
+                        key={language}
+                        className={twMerge(
+                          "flex-1",
+                          interpreterLanguages.value === language && "rounded-r-lg rounded-b-lg",
+                        )}
+                        expand="full"
+                        size="large"
+                        onClick={() =>
+                          interpreterLanguages.swap({
+                            room: roomId,
+                            previousLanguage: interpreterLanguages.value,
+                            language,
+                          })
+                        }
+                        color={interpreterLanguages.value === language ? "primary" : "light"}
+                      >
+                        {intl.formatMessage(languageMessages[language])}
+                      </IonButton>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
 
             <IonButton
@@ -478,7 +496,7 @@ function isDoctor(participant: Participant) {
 
 function isInterpreter(participant: Participant) {
   const meta = tryParse(participant.metadata)
-  return meta?.isInterpreter
+  return meta?.role === "interpreter"
 }
 
 type ParticipantInfo = {
@@ -500,13 +518,7 @@ function getParticipantsInfo(participants: Participant[]) {
   const info: ParticipantInfo[] = humans.map((h) => {
     const meta = tryParse(h.metadata)
     const agent = agents.find((a) => a.identity === meta?.agent_identity)
-    let role = meta?.role as Role | undefined
-
-    const isInterpreter = meta?.isInterpreter
-
-    if (isInterpreter) {
-      role = "interpreter"
-    }
+    const role = meta?.role as Role | undefined
 
     const micPublication = h.getTrackPublication(Track.Source.Microphone)
     const isMuted = micPublication?.isMuted ?? false

@@ -111,7 +111,10 @@ export function UserPreferences({ roomId, onSubmit, onError, submitButtonLabel }
     onError,
   )
 
-  const audioTrack = useMemo(() => tracks?.find((x) => x.kind === Track.Kind.Audio) as LocalAudioTrack, [tracks])
+  const audioTrack = useMemo(
+    () => tracks?.find((x) => x.kind === Track.Kind.Audio) as LocalAudioTrack,
+    [tracks],
+  )
 
   const isValid = useUnit($isConnectionParametersValid)
 

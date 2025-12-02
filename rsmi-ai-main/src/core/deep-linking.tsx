@@ -23,7 +23,7 @@ const DeepLinking: React.FC = () => {
 
   useEffect(() => {
     App.getLaunchUrl().then((url) => {
-      console.log("App opened with URL: " + url)
+      console.log(`App opened with URL: ${url?.url}`)
     })
   }, [])
 

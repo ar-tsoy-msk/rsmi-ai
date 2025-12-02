@@ -40,7 +40,7 @@ persist({ store: $audioEnabled, key: "audioEnabled" })
 $audioEnabled.on(audioEnabledChanged, (_, v) => v)
 
 export const roleChanged = createEvent<Role>()
-export const $role = createStore<Role>("doctor")
+export const $role = createStore<Role>(null)
 persist({ store: $role, key: "role" })
 $role.on(roleChanged, (_, v) => v)
 
@@ -75,14 +75,37 @@ export const $connectionDetails = createStore<ConnectionDetails | null>(null)
 export const loadConnectionDetailsFx = attach({
   source: $userPreferences,
   effect: async (preferences, params: { roomName: string }) => {
-    const { username, language, voice, isInterpreter } = preferences
-
+    const { username, language, voice, isInterpreter, role } = preferences
     const response = await HttpClient.post(
       `${config.api}/tokens`,
       {
         roomName: params.roomName,
         participantName: username,
-        metadata: JSON.stringify({ language, voice, isInterpreter }),
+        metadata: JSON.stringify({ language, voice, isInterpreter, role }),
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        timeout: 30000,
+      },
+    )
+
+    return response.data
+  },
+})
+
+export const interruptAIFx = attach({
+  source: { connectionDetails: $connectionDetails, userPreferences: $userPreferences },
+  effect: async ({ connectionDetails, userPreferences }) => {
+    const { role } = userPreferences
+    if (role !== "interpreter") {
+      return
+    }
+    const response = await HttpClient.post(
+      `${config.api}/interrupt-session/`,
+      {
+        room: connectionDetails?.roomName,
       },
       {
         headers: {

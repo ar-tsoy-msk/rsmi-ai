@@ -5,15 +5,14 @@ import Fastify from "fastify"
 import cookie from "@fastify/cookie"
 import cors from "@fastify/cors"
 import staticPlugin from "@fastify/static"
+import { z } from "zod"
+import { AccessToken, type AccessTokenOptions, type VideoGrant } from "livekit-server-sdk"
 
 // import dotenv from "dotenv"
 // dotenv.config({ path: "../.env" })
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-
-import { z } from "zod"
-import { AccessToken, type AccessTokenOptions, type VideoGrant, RoomServiceClient } from "livekit-server-sdk"
 
 const EnvVarsSchema = z.object({
   LIVEKIT_API_KEY: z.string(),
@@ -134,16 +133,17 @@ fastify.post("/api/tokens", async function (request, reply) {
   })
 
   // assign role implicitly: if room has no participants yet -> doctor, else -> patient
-  const role = await computeImplicitRole(roomName)
+  // const role = await computeImplicitRole(roomName)
 
   // merge provided metadata (language, voice) with assigned role
-  let mergedMetadata: string
-  try {
-    const base = metadata ? JSON.parse(metadata) : {}
-    mergedMetadata = JSON.stringify({ ...base, role })
-  } catch {
-    mergedMetadata = JSON.stringify({ role })
-  }
+  // TODO: move to JWT when implemented
+  const mergedMetadata = metadata ? JSON.parse(metadata) : {}
+  // try {
+  //   const base = metadata ? JSON.parse(metadata) : {}
+  //   mergedMetadata = JSON.stringify({ ...base, role })
+  // } catch {
+  //   mergedMetadata = JSON.stringify({ role })
+  // }
 
   const participantToken = await createParticipantToken(
     {
@@ -189,22 +189,22 @@ function getCookieExpirationTime(): Date {
   return d
 }
 
-async function computeImplicitRole(roomName: string): Promise<"doctor" | "patient"> {
-  const serviceUrl = toServiceUrl(LIVEKIT_URL)
-  const client = new RoomServiceClient(serviceUrl, LIVEKIT_API_KEY, LIVEKIT_API_SECRET)
-  try {
-    const participants = await client.listParticipants(roomName)
-    return participants.length === 0 ? "doctor" : "patient"
-  } catch {
-    // If room doesn't exist yet or API errors, treat caller as first/doctor.
-    return "doctor"
-  }
-}
+// async function computeImplicitRole(roomName: string): Promise<"doctor" | "patient"> {
+//   const serviceUrl = toServiceUrl(LIVEKIT_URL)
+//   const client = new RoomServiceClient(serviceUrl, LIVEKIT_API_KEY, LIVEKIT_API_SECRET)
+//   try {
+//     const participants = await client.listParticipants(roomName)
+//     return participants.length === 0 ? "doctor" : "patient"
+//   } catch {
+//     // If room doesn't exist yet or API errors, treat caller as first/doctor.
+//     return "doctor"
+//   }
+// }
 
-function toServiceUrl(wsUrl: string): string {
-  // Convert ws(s)://... to http(s)://... for RoomService REST API
-  return wsUrl.replace(/^ws:\/\//, "http://").replace(/^wss:\/\//, "https://")
-}
+// function toServiceUrl(wsUrl: string): string {
+//   // Convert ws(s)://... to http(s)://... for RoomService REST API
+//   return wsUrl.replace(/^ws:\/\//, "http://").replace(/^wss:\/\//, "https://")
+// }
 
 const start = async () => {
   try {

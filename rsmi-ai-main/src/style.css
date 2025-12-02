@@ -4,8 +4,16 @@
 @import "@mskcc/tokens/css/consumer.css";
 @import "@mskcc/theme-antd/dist/styles/theme.css";
 
+:root {
+  --ion-color-primary: var(--mskantd-color-primary, rgba(0, 68, 212, 1))
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
   }
+}
+
+.settings-screen .heading-block {
+  font-size: 36px;
 }

@@ -17,7 +17,8 @@ export const config = {
     { label: "বাংলা", value: "bn" },
   ] as const,
   // api: isWeb ? "/api" : `http://192.168.1.55:8080/api`, // MARK: dev only
-  api: isWeb ? "/api" : `${webAppUrl}/api`,
+  // api: isWeb ? "/api" : `${webAppUrl}/api`,
+  api: `${webAppUrl}/api`,
   videoOptions: {
     codec: "vp9" as const,
     hq: true,
