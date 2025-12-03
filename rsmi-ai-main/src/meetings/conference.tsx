@@ -271,6 +271,7 @@ function Content({ onExit, roomId }: ContentProps) {
   const hasInterpreter = pInfo.info.some((i) => i.role === "interpreter")
 
   const isLoading = useMemo(() => {
+    console.log({pInfo})
     if (hasInterpreter) {
       return false
     }
