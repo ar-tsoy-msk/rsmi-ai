@@ -41,6 +41,9 @@ class SwapTrackRequest(BaseModel):
     room:str
     language:str
 
+class InterruptSessionsRequest(BaseModel):
+    room:str
+
 running_processes = {}
 
 # Log directory for agents
@@ -170,28 +173,6 @@ async def monitor_room_lifecycle(room_name: str):
 @app.post("/start-interpreting/")
 async def launch_agents(req: AgentLaunchRequest):
 
-
-    # conn = sqlite3.connect("processes.db")
-    # cursor = conn.cursor()
-
-    # cursor.execute("""
-    # CREATE TABLE IF NOT EXISTS room_processes (
-    #     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    #     room TEXT NOT NULL,
-    #     pid INTEGER NOT NULL,
-    #     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    # )
-    # """)
-
-    # conn.commit()
-    # conn.close()
-
-    # conn = sqlite3.connect("interpreters.db")
-    # # Cursor
-    # cursor = conn.cursor()
-    # conn.commit()
-    # conn.close()
-
     # Connect to the database
     conn = sqlite3.connect("interpreters.db")
     # Cursor
@@ -204,17 +185,12 @@ async def launch_agents(req: AgentLaunchRequest):
         room TEXT NOT NULL,
         interpreter_identity TEXT NOT NULL,
         lang TEXT,
-        lang_set TEXT,
         int_sub_lang TEXT
     )
     """)
     conn.commit()
     conn.close()
 
-
-    
-    # Call the Api endpoint for every time user joins, add a checker to make sure there are enough particpants in the room
-    # Also need another checker to make sure we dont release another agent for an already present user/agent 
     
     # Since we are updating the room metadata for each successfully released agent for a language group, we can just check the room metadata lang group
     lkapi = api.LiveKitAPI()
@@ -257,18 +233,18 @@ async def launch_agents(req: AgentLaunchRequest):
         cursor = conn.cursor()
         # Update the database here
         cursor.execute(
-            "INSERT INTO room_interpreters (room, interpreter_identity, lang,lang_set,int_sub_lang) VALUES (?, ?, ?,?,?)",
-            (req.room, human_interpreter,"en",json.dumps(list(language_set)),'en')
+            "INSERT INTO room_interpreters (room, interpreter_identity, lang,int_sub_lang) VALUES (?, ?, ?,?)",
+            (req.room, human_interpreter,"en",'en')
         )
 
-        cursor.execute("SELECT interpreter_identity, lang, lang_set, int_sub_lang FROM room_interpreters WHERE room = ?", (req.room,))
+        cursor.execute("SELECT interpreter_identity, lang, int_sub_lang FROM room_interpreters WHERE room = ?", (req.room,))
         row = cursor.fetchone()
         conn.commit()
         conn.close()
 
         if row:
-            interpreter, lang,lang_set,int_sub_lang = row  # unpack directly
-            print(f"Info Verification: Room: {req.room}, Interpreter: {interpreter}, Language: {lang}, Language Pair:{lang_set}, Interpreter Subscribed Lang Group:{int_sub_lang}")
+            interpreter, lang,int_sub_lang = row  # unpack directly
+            print(f"Info Verification: Room: {req.room}, Interpreter: {interpreter}, Language: {lang}, Interpreter Subscribed Lang Group:{int_sub_lang}")
         else:
             print("No interpreter found for that room.")
         await update_sub_tracks(req.room,p)
@@ -360,6 +336,9 @@ async def launch_agents(req: AgentLaunchRequest):
                                 )
 
                                 print(f"Launched agent process: {agent_identity}")
+
+                                print(f"Set Room metadata for AI to True")
+                                room_metadata["AI"] = True
                             except Exception as e:
                                 print(f"[ERROR] Failed to launch agent for {identity}: {e}")
                                 continue
@@ -372,7 +351,7 @@ async def launch_agents(req: AgentLaunchRequest):
                             log_buffers[key] = []  # Initialize log buffer
                             launched_agents.append(agent_identity)
 
-                            # update room metadata
+                            # update room metadata, the value of metadata language metadata is the identity of the agent
                             room_metadata[user_lang] = agent_identity
                             
 
@@ -859,6 +838,173 @@ async def get_participants(room: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch participants: {e}")
 
+# @app.post("/toggle-session/")
+# async def toggle_session(req:ToggleSessionRequest):
+#     # Store room metadata to check if current room is unmuted or muted
+
+from selective_mute import swap_tracks, human_int_sub_swap
+import traceback
+
+@app.post("/api/interrupt-session/")
+async def human_int_interrupt(req:InterruptSessionsRequest):
+    print(f"Human Interpreter stopped AI Session, Moving to human RSMI")
+
+    try:
+        lkapi = api.LiveKitAPI()
+        room_service = lkapi.room
+
+        room_response = await room_service.list_rooms(
+        api.room_service.ListRoomsRequest(names=[req.room])
+        )
+
+        if not room_response.rooms:
+            raise ValueError(f"No room found with name: {req.room}")
+
+        raw_metadata = room_response.rooms[0].metadata
+        room_metadata = json.loads(raw_metadata)
+        room_metadata["AI"] = False
+        await room_service.update_room_metadata(
+            api.room_service.UpdateRoomMetadataRequest(
+                room=req.room,
+                metadata=json.dumps(room_metadata)
+            )
+        )
+
+        response = await room_service.list_participants(
+            api.room_service.ListParticipantsRequest(room=req.room)
+        )
+
+        participants = response.participants
+
+
+        # 2. Track real users & remove their agents
+        users = []
+        for participant in participants:
+            metadata = {}
+            if participant.metadata:
+                metadata = json.loads(participant.metadata)
+
+            # If participant is NOT an interpreter, add to users list
+            if metadata.get("isInterpreter") is False:
+                users.append(participant)
+
+            # If participant has an assigned agent, remove it from the room
+            if "agent_identity" in metadata:
+                agent_id = metadata["agent_identity"]
+                print(f"Removing agent '{agent_id}' assigned to user '{participant.identity}'...")
+                try:
+                    await room_service.remove_participant(
+                        api.room_service.RoomParticipantIdentity(
+                            room=req.room,
+                            identity=agent_id
+                        )
+                    )
+                    print(f"✅ Successfully removed agent '{agent_id}'")
+                except Exception as e:
+                    print(f"❌ Failed to remove agent '{agent_id}': {e}")
+
+                # Clean up metadata for this participant (remove agent_identity key)
+                metadata.pop("agent_identity", None)
+                await room_service.update_participant(
+                    api.UpdateParticipantRequest(
+                        room=req.room,
+                        identity=participant.identity,
+                        metadata=json.dumps(metadata),
+                    )
+                )
+                print(f"🗑️ Removed 'agent_identity' key from user '{participant.identity}' metadata")
+            
+        # A dictionary of room participant identity and associated track SID
+        identity_to_tracks = {}
+        response = await room_service.list_participants(
+            api.room_service.ListParticipantsRequest(room=req.room)
+        )
+        participants = response.participants
+
+        for participant in participants:
+            track_sids = []
+
+            for track in participant.tracks:
+                track_sids.append(track.sid)
+
+            identity_to_tracks[participant.identity] = track_sids
+
+
+
+        # print(identity_to_tracks)
+        # language Set
+        languages = set()
+
+        # Group users by their metadata group
+
+        users_by_group =  {}
+
+        for user in users:      
+            metadata = json.loads(user.metadata)
+            language = metadata.get("language")
+            if language:
+                languages.add(metadata.get("language"))
+                if language not in users_by_group:
+                    users_by_group[language] = []
+                users_by_group[language].append(user)
+
+        # convert language set to list -> always assumed to be of size 2
+        language_list = list(languages)
+        # Go through every user and their group and unsubsribe from other group users, also unsubcribe to own group agents
+        group1user = users_by_group[language_list[0]]
+
+
+        group2user = users_by_group[language_list[1]]
+        
+
+        tracks_to_unsub = []
+        for u1 in group1user:
+            tracks_to_unsub = []
+            for u2 in group2user:
+                tracks_to_unsub.extend(identity_to_tracks[u2.identity])
+            for u11 in group1user:
+                if u11.identity != u1.identity:
+                    tracks_to_unsub.extend(identity_to_tracks[u11.identity])
+
+            print(f"{u1.identity}:{tracks_to_unsub}")
+            await room_service.update_subscriptions(
+                api.room_service.UpdateSubscriptionsRequest(
+                    room=req.room,
+                    identity=u1.identity,
+                    track_sids=tracks_to_unsub,
+                    subscribe=False
+                ))
+        
+        for u2 in group2user:
+            tracks_to_unsub = []
+            for u1 in group1user:
+                tracks_to_unsub.extend(identity_to_tracks[u1.identity])
+
+            for u22 in group2user:
+                if u22.identity != u2.identity:
+                    tracks_to_unsub.extend(identity_to_tracks[u22.identity])
+
+            print(f"{u2.identity}:{tracks_to_unsub}")
+            await room_service.update_subscriptions(
+                api.room_service.UpdateSubscriptionsRequest(
+                    room=req.room,
+                    identity=u2.identity,
+                    track_sids=tracks_to_unsub,
+                    subscribe=False
+                ))
+            
+            print("Sucessfully selectively muted particpants")
+        
+        await swap_tracks(req.room,'en', "No line, Initial")
+        await human_int_sub_swap(req.room, 'en')
+        # Also add update int sub track method here once
+        await lkapi.aclose()
+        # break
+    except Exception as e:
+        print(f"Error during subscription update:")
+        traceback.print_exc()
+    finally:
+        await lkapi.aclose()
 
 
 # This would give the user "test" in room "my-room" a key:value pair of {group:1} and 

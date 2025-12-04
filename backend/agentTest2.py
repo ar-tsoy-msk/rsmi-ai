@@ -25,10 +25,11 @@ from azure_translation_model_plugin_stt import AgentBusyGate
 import asyncio
 import os
 
-from azure_translation_model_plugin_llm import PassThroughLLM
+# from azure_translation_model_plugin_llm import PassThroughLLM
+from azure_translation_model_plugin_llm import AzureOpenAILLM
 from azure_translation_model_plugin_stt import AzureTranslationSTT,setup_agent_session_events
 logger = logging.getLogger("basic-agent")
-
+from livekit.plugins import azure
 load_dotenv()
 
 # source Language -> transcriper can recongize this language
@@ -62,8 +63,20 @@ async def entrypoint(ctx: JobContext):
                 output_language =other_lang,
                 gate=gate,
             ),
-            llm=PassThroughLLM(),
+            # llm=PassThroughLLM(),
+            llm = AzureOpenAILLM(
+                api_key=os.getenv("AZURE_OPENAI_API_KEY"),
+                azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
+                deployment_name="gpt-4o-mini",
+                temperature=0.0
+            ),
             tts = openai.TTS.with_azure(model="gpt-4o-mini-tts"),
+            # tts = azure.TTS(
+            #     speech_endpoint = "https://ai-speech-rsmi-poc.cognitiveservices.azure.com/",
+            #     speech_key = os.getenv("AZURE_TRANSLATION_MODEL_KEY"),
+            #     speech_region = 'eastus2',
+            #     language = other_lang
+            # ),
             allow_interruptions = True,
             vad=None,
         )

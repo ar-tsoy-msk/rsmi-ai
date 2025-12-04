@@ -32,6 +32,159 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+class SimpleStableTracker:
+    """
+    Tracks stable sentences in translation only.
+    Always shows full accumulated source for context.
+    """
+    def __init__(self):
+        self.last_sent_translation = ""
+        self.last_interim_translation = ""
+        self.accumulated_source = ""  # Full source so far
+        self.sentence_pattern = re.compile(r'[.!?。]+\s+')
+    
+    def get_new_stable_content(
+        self, 
+        current_source: str,
+        current_translation: str,
+        is_final: bool = False
+    ) -> tuple[str, str]:
+        """
+        Extract new stable translation sentences.
+        Always return full accumulated source for context.
+        
+        Args:
+            current_source: Current source text from Azure
+            current_translation: Current translated text from Azure
+            is_final: Whether this is the final result
+            
+        Returns:
+            Tuple of (full_source_so_far, new_translation_sentences)
+        """
+        # Update accumulated source
+        self.accumulated_source = current_source
+        
+        # On final result, send everything remaining
+        if is_final:
+            new_translation = current_translation[len(self.last_sent_translation):]
+            return self.accumulated_source, new_translation.strip()
+        
+        # Find stable prefix in translation
+        translation_common_len = self._find_common_prefix_length(
+            self.last_interim_translation,
+            current_translation
+        )
+        translation_stable = current_translation[:translation_common_len]
+        
+        # Extract complete sentences
+        sentences = self._extract_complete_sentences(translation_stable)
+        complete_stable = ''.join(sentences)
+        
+        # Get new sentences
+        new_translation = complete_stable[len(self.last_sent_translation):]
+        
+        # Update state
+        self.last_interim_translation = current_translation
+        if new_translation.strip():
+            self.last_sent_translation = complete_stable
+        
+        return self.accumulated_source, new_translation.strip()
+    
+    def _find_common_prefix_length(self, text1: str, text2: str) -> int:
+        """Find length of common prefix between two strings."""
+        min_len = min(len(text1), len(text2))
+        for i in range(min_len):
+            if text1[i] != text2[i]:
+                return i
+        return min_len
+    
+    def _extract_complete_sentences(self, text: str) -> list:
+        """Extract only complete sentences (ending with . ! ? 。)."""
+        sentences = []
+        last_end = 0
+        for match in self.sentence_pattern.finditer(text):
+            sentences.append(text[last_end:match.end()])
+            last_end = match.end()
+        return sentences
+    
+    def reset(self):
+        """Reset for new utterance."""
+        self.last_sent_translation = ""
+        self.last_interim_translation = ""
+        self.accumulated_source = ""
+
+# class SentenceAwareStableTracker:
+#     """
+#     Tracks stable sentences from streaming translation results.
+#     Only emits new complete sentences, avoiding duplicates.
+#     """
+#     def __init__(self):
+#         self.last_sent_text = ""
+#         self.last_interim_text = ""
+#         self.sentence_pattern = re.compile(r'[.!。?]+\s+')
+    
+#     def get_new_stable_sentences(self, current_translation: str, is_final: bool = False) -> str:
+#         """
+#         Extract only complete new stable sentences.
+        
+#         Args:
+#             current_translation: Current interim/final translation text
+#             is_final: Whether this is the final result
+            
+#         Returns:
+#             Complete new sentences only (empty string if nothing new)
+#         """
+#         # On final result, send everything remaining
+#         if is_final:
+#             new_text = current_translation[len(self.last_sent_text):]
+#             return new_text.strip()
+        
+#         # Find common stable prefix between last and current interim
+#         common_len = self._find_common_prefix_length(
+#             self.last_interim_text, 
+#             current_translation
+#         )
+        
+#         stable_text = current_translation[:common_len]
+        
+#         # Extract only complete sentences from stable text
+#         sentences = self._extract_complete_sentences(stable_text)
+#         complete_stable = ''.join(sentences)
+        
+#         # Get only new complete sentences (what we haven't sent yet)
+#         new_sentences = complete_stable[len(self.last_sent_text):]
+        
+#         # Update state
+#         self.last_interim_text = current_translation
+#         if new_sentences.strip():
+#             self.last_sent_text = complete_stable
+        
+#         return new_sentences.strip()
+    
+#     def _find_common_prefix_length(self, text1: str, text2: str) -> int:
+#         """Find length of common prefix between two strings."""
+#         min_len = min(len(text1), len(text2))
+#         for i in range(min_len):
+#             if text1[i] != text2[i]:
+#                 return i
+#         return min_len
+    
+#     def _extract_complete_sentences(self, text: str) -> list:
+#         """Extract only complete sentences (ending with . ! ?)."""
+#         sentences = []
+#         last_end = 0
+        
+#         for match in self.sentence_pattern.finditer(text):
+#             sentences.append(text[last_end:match.end()])
+#             last_end = match.end()
+        
+#         return sentences
+    
+#     def reset(self):
+#         """Reset for new utterance."""
+#         self.last_sent_text = ""
+#         self.last_interim_text = ""
+
 @dataclass
 class TranslationResult:
     """Represents a translation result with metadata"""
@@ -56,40 +209,42 @@ class AgentBusyGate:
         return self._busy > 0 or self._tts_active or self._thinking
     
     async def mark_busy(self) -> None:
-        # async with self._lock:
-        self._busy += 1
-        self._idle_evt.clear()
-        logger.debug(f"[Gate] Marked busy (count: {self._busy})")
+        async with self._lock:
+            self._busy += 1
+            self._idle_evt.clear()
+            logger.debug(f"[Gate] Marked busy (count: {self._busy})")
     
     async def mark_idle(self) -> None:
-        # async with self._lock:
-        self._busy = max(0, self._busy - 1)
-        if self._busy == 0 and not self._tts_active:
-            self._idle_evt.set()
-            logger.debug(f"[Gate] Marked idle (count: {self._busy})")
-    
+        async with self._lock:
+            self._busy = max(0, self._busy - 1)
+            if self._busy == 0 and not self._tts_active:
+                self._idle_evt.set()
+                logger.debug(f"[Gate] Marked idle (count: {self._busy})")
+        
     async def mark_tts_started(self) -> None:
-        # async with self._lock:
-        self._tts_active = True
-        self._idle_evt.clear()
-        logger.info("[Gate] TTS started - blocking STT")
-    
+        async with self._lock:
+            self._tts_active = True
+            self._idle_evt.clear()
+            logger.info("[Gate] TTS started - blocking STT")
+        
     async def mark_tts_ended(self) -> None:
-        # async with self._lock:
-        self._tts_active = False
-        if self._busy == 0:
-            self._idle_evt.set()
-            logger.info("[Gate] TTS ended - STT unblocked")
+        async with self._lock:
+            self._tts_active = False
+            if self._busy == 0 and not self._thinking:
+                self._idle_evt.set()
+                logger.info("[Gate] TTS ended - STT unblocked")
     async def mark_thinking_started(self) -> None:
-        self._thinking = True
-        self._idle_evt.clear()
-        logger.info("[Gate] Agent thinking - blocking STT")
+        async with self._lock:
+            self._thinking = True
+            self._idle_evt.clear()
+            logger.info("[Gate] Agent thinking - blocking STT")
     
     async def mark_thinking_ended(self) -> None:
-        self._thinking = False
-        if self._busy == 0 and not self._tts_active:
-            self._idle_evt.set()
-            logger.info("[Gate] Agent thinking ended - STT unblocked")    
+        async with self._lock:
+            self._thinking = False
+            if self._busy == 0 and not self._tts_active:
+                self._idle_evt.set()
+                logger.info("[Gate] Agent thinking ended - STT unblocked")    
     async def wait_idle(self) -> None:
         await self._idle_evt.wait()
 
@@ -128,11 +283,16 @@ class AzureTranslationStream(stt_api.SpeechStream):
         self._transcript_queue = asyncio.Queue(maxsize=50)
         self._queue_processor_task = None
 
-        # Keep track of accumulated text
-        # self._current_accumulated_text: List[str] = []
+
         self._current_accumulated_text = ""
         self._current_accumulated_puncutations = 0
-        
+
+        # self.translation_tracker = SentenceAwareStableTracker()
+        self.translation_tracker = SimpleStableTracker()
+        self._last_final_time = 0
+        self._final_debounce_ms = 500  # Wait 500ms before resetting
+        self._reset_task = None
+
         # Azure recognizer will be created in _run()
         self._recognizer = None
         self._push_stream = None
@@ -142,24 +302,6 @@ class AzureTranslationStream(stt_api.SpeechStream):
         
     def _enqueue_or_emit(self, ev: stt_api.SpeechEvent):
         """Queue transcripts when TTS is active, emit immediately when idle"""
-        # if self._closing:
-        #     return
-            
-        # if (self._gate and self._gate.is_busy() and 
-        #     ev.type == stt_api.SpeechEventType.FINAL_TRANSCRIPT):
-        #     try:
-        #         self._transcript_queue.put_nowait(ev)
-        #         logger.debug(f"Queued transcript during TTS: '{ev.alternatives[0].text}' (queue size: {self._transcript_queue.qsize()})")
-        #     except asyncio.QueueFull:
-        #         try:
-        #             dropped = self._transcript_queue.get_nowait()
-        #             logger.warning(f"Queue full, dropped: '{dropped.alternatives[0].text[:30]}...'")
-        #             self._transcript_queue.put_nowait(ev)
-        #         except asyncio.QueueEmpty:
-        #             logger.warning("Queue full but empty during cleanup")
-        # else:
-        #     logger.debug(f"Emitting transcript immediately: '{ev.alternatives[0].text}'")
-        #     self._event_ch.send_nowait(ev)
         if self._closing:
             return
             
@@ -222,19 +364,12 @@ class AzureTranslationStream(stt_api.SpeechStream):
         # Create translation config
         translation_config = speechsdk.translation.SpeechTranslationConfig(
             subscription= os.environ.get("AZURE_TRANSLATION_KEY"),
-            # endpoint=self._service_endpoint,
             endpoint = os.environ.get("AZURE_TRANSLATION_ENDPOINT")
-            # region=self._service_region,
         )
-        # private_base_url = "wss://ai-speech-rsmi-poc.cognitiveservices.azure.com"
-    
-        # translation_config.set_property(
-        #     speechsdk.PropertyId.SpeechServiceConnection_Host,
-        #     "ai-speech-rsmi-poc.cognitiveservices.azure.com"
-        # )
+
 
         # translation_config.set_property(
-        #     speechsdk.PropertyId.Speech_SegmentationSilenceTimeoutMs, "100"
+        #     speechsdk.PropertyId.Speech_SegmentationSilenceTimeoutMs, "1000"
         # )
         translation_config.set_property(speechsdk.PropertyId.Speech_SegmentationStrategy, "Semantic") 
         
@@ -431,81 +566,220 @@ class AzureTranslationStream(stt_api.SpeechStream):
                 
                 if result_type in ('interim', 'final'):
                     translation_result: TranslationResult = result_data
-                    # print(translation_result)
                     
-                    # CRITICAL FIX: Use translated text instead of source text
                     source_text = translation_result.source_text
                     source_language = translation_result.source_language
                     translations = translation_result.translations
-
-                    output_language = source_language
-                    text_to_send = source_text
-
+                    
                     if source_language == self._primary_language:
-                        # Determine which text to send to LLM
+                        # Get translated text
+                        translated_text = ""
+                        output_language = source_language
                         
-                        # If we have a translation in the target language, use that
                         if translations:
-                            # First, try exact match for output language
                             if self._output_language in translations:
-                                text_to_send = translations[self._output_language]
+                                translated_text = translations[self._output_language]
                                 output_language = self._output_language
-                                logger.info(
-                                    f"Using translation: [{source_language}] '{source_text}' → "
-                                    f"[{output_language}] '{text_to_send}'"
+                            else:
+                                first_lang = list(translations.keys())[0]
+                                translated_text = translations[first_lang]
+                                output_language = first_lang
+                        
+                        if not translated_text:
+                            translated_text = source_text
+                        
+                        # Track based on translation stability
+                        is_final = (result_type == 'final')
+
+                        if self._reset_task and not self._reset_task.done():
+                            self._reset_task.cancel()
+
+                        full_source, new_translation = self.translation_tracker.get_new_stable_content(
+                            source_text,
+                            translated_text,
+                            is_final=is_final
+                        )
+                        
+                        # Only emit if there's new translation
+                        if new_translation:
+                            # Format: Show full source context + new translation
+                            if new_translation != full_source:
+                                combined_text = (
+                                    f"Validate this translation and return JSON with key ""translation"" and only containing the correct translation:\n"
+                                    f"User said in {source_language}: \"{full_source}\"\n"
+                                    f"Translation in {output_language}: \"{new_translation}\""
                                 )
                             else:
-                                # Fallback: use first available translation
-                                first_lang = list(translations.keys())[0]
-                                text_to_send = translations[first_lang]
-                                output_language = first_lang
-                                logger.info(
-                                    f"Using fallback translation: [{source_language}] '{source_text}' → "
-                                    f"[{output_language}] '{text_to_send}'"
-                                )
-                        else:
-                            logger.warning(
-                                f"No translations available, using source text: "
-                                f"[{source_language}] '{source_text}'"
+                                combined_text = full_source
+                            
+                            logger.info(
+                                f"[{'FINAL' if is_final else 'INTERIM'}] "
+                                f"Emitting:\n"
+                                f"  Full source: '{full_source}'\n"
+                                f"  New translation: '{new_translation}'"
                             )
-                        
-                        # Only emit final transcripts
-
-                        # if result_type in ('interim', 'final'):
-                        #     if count_conversational_punctuations(text_to_send)- self._current_accumulated_puncutations >= 3:
-
-                        
-
-                        # if result_type == 'final' or result_type == 'interim':
-                        if result_type == 'final':
+                            
                             speech_event = stt_api.SpeechEvent(
                                 type=stt_api.SpeechEventType.FINAL_TRANSCRIPT,
                                 alternatives=[
                                     stt_api.SpeechData(
-                                        text=text_to_send,  # SEND TRANSLATED TEXT
-                                        language=output_language  # WITH TARGET LANGUAGE
+                                        text=combined_text,
+                                        # text= new_translation,
+                                        language=output_language
                                     )
                                 ],
                             )
                             self._enqueue_or_emit(speech_event)
                             
+                            # Log to transcript
                             transcript_path = f"transcripts/{self._room}.txt"
-                            # timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                            # line = f"[{timestamp}]: {source_text} ({text_to_send})\n"
-                            line = f"{source_text} ({text_to_send})\n"
+                            line = f"{full_source} → {new_translation}\n"
                             with open(transcript_path, "a", encoding="utf-8") as f:
                                 f.write(line)
-
-
+                        else:
+                            logger.debug(
+                                f"[{'FINAL' if is_final else 'INTERIM'}] "
+                                f"No new stable translation to emit"
+                            )
+                        
+                        # Reset tracker after final result
+                        # if is_final:
+                        #     logger.debug("Final result processed, resetting tracker")
+                        #     self.translation_tracker.reset()
+                        if is_final:
+                            self._last_final_time = time.time()
+                            # self._reset_task = asyncio.create_task(self._delayed_reset())
+                        
+                    
                     else:
                         logger.info(f"Wrong Language..ignoring")
-                        
                         
         except asyncio.CancelledError:
             logger.debug("Receive results task cancelled")
         except Exception as e:
             logger.error(f"Error in receive results task: {e}")
+    async def _delayed_reset(self):
+        """Reset tracker after debounce period to avoid cutting off speech"""
+        try:
+            await asyncio.sleep(self._final_debounce_ms / 1000)
+            
+            # Check if more speech came in during debounce
+            time_since_final = (time.time() - self._last_final_time) * 1000
+            if time_since_final >= self._final_debounce_ms:
+                logger.debug("Resetting tracker after debounce period")
+                self.translation_tracker.reset()
+            else:
+                logger.debug("New speech detected, skipping reset")
+        except asyncio.CancelledError:
+            logger.debug("Reset cancelled - new speech incoming")
     
+
+    # async def _receive_results_task(self):
+    #     """Receive and process results from Azure recognizer"""
+    #     try:
+    #         while not self._closing:
+    #             # Check for results from SDK callbacks (non-blocking)
+    #             try:
+    #                 result_type, result_data = self._result_queue.get_nowait()
+    #             except queue.Empty:
+    #                 await asyncio.sleep(0.05)
+    #                 continue
+                
+    #             if result_type == 'stopped':
+    #                 logger.info("Azure session stopped")
+    #                 break
+                
+    #             if result_type == 'error':
+    #                 logger.error(f"Azure error: {result_data}")
+    #                 continue
+                
+    #             if result_type in ('interim', 'final'):
+    #                 translation_result: TranslationResult = result_data
+                    
+    #                 # Get source text and translations
+    #                 source_text = translation_result.source_text
+    #                 source_language = translation_result.source_language
+    #                 translations = translation_result.translations
+    #                 output_language = source_language
+    #                 text_to_send = source_text
+                    
+    #                 if source_language == self._primary_language:
+    #                     # Determine which text to send to LLM
+    #                     if translations:
+    #                         # First, try exact match for output language
+    #                         if self._output_language in translations:
+    #                             text_to_send = translations[self._output_language]
+    #                             output_language = self._output_language
+    #                             logger.info(
+    #                                 f"Using translation: [{source_language}] '{source_text}' → "
+    #                                 f"[{output_language}] '{text_to_send}'"
+    #                             )
+    #                         else:
+    #                             # Fallback: use first available translation
+    #                             first_lang = list(translations.keys())[0]
+    #                             text_to_send = translations[first_lang]
+    #                             output_language = first_lang
+    #                             logger.info(
+    #                                 f"Using fallback translation: [{source_language}] '{source_text}' → "
+    #                                 f"[{output_language}] '{text_to_send}'"
+    #                             )
+    #                     else:
+    #                         logger.warning(
+    #                             f"No translations available, using source text: "
+    #                             f"[{source_language}] '{source_text}'"
+    #                         )
+    #                     combined_text = f"User said in {source_language}: \"{source_text}\"\nTranslation in {output_language}: \"{text_to_send}\""
+
+                        
+    #                     # === NEW CODE: Process through tracker ===
+    #                     is_final = (result_type == 'final')
+    #                     new_stable_text = self.translation_tracker.get_new_stable_sentences(
+    #                         text_to_send, 
+    #                         is_final=is_final
+    #                     )
+                        
+    #                     # Only emit if there's new stable content
+    #                     if new_stable_text:
+    #                         logger.info(
+    #                             f"[{'FINAL' if is_final else 'INTERIM'}] "
+    #                             f"Emitting new stable text: '{new_stable_text}'"
+    #                         )
+                            
+    #                         speech_event = stt_api.SpeechEvent(
+    #                             type=stt_api.SpeechEventType.FINAL_TRANSCRIPT,
+    #                             alternatives=[
+    #                                 stt_api.SpeechData(
+    #                                     text=new_stable_text,  # Send only NEW stable text
+    #                                     language=output_language
+    #                                 )
+    #                             ],
+    #                         )
+    #                         self._enqueue_or_emit(speech_event)
+                            
+    #                         # Log to transcript file
+    #                         transcript_path = f"transcripts/{self._room}.txt"
+    #                         line = f"{source_text} ({new_stable_text})\n"
+    #                         with open(transcript_path, "a", encoding="utf-8") as f:
+    #                             f.write(line)
+    #                     else:
+    #                         logger.debug(
+    #                             f"[{'FINAL' if is_final else 'INTERIM'}] "
+    #                             f"No new stable text to emit"
+    #                         )
+                        
+    #                     # Reset tracker after final result (ready for next utterance)
+    #                     if is_final:
+    #                         logger.debug("Final result processed, resetting tracker for next utterance")
+    #                         self.translation_tracker.reset()
+                    
+    #                 else:
+    #                     logger.info(f"Wrong Language..ignoring")
+                        
+    #     except asyncio.CancelledError:
+    #         logger.debug("Receive results task cancelled")
+    #     except Exception as e:
+    #         logger.error(f"Error in receive results task: {e}")
+
     async def _cleanup(self):
         """Cleanup resources"""
         self._closing = True
@@ -565,12 +839,8 @@ class AzureTranslationSTT(stt_api.STT):
         self._gate = gate
         self._room = room
         
-        if not self._speech_key:
-            raise ValueError("AZURE_SPEECH_KEY is required")
-        # if not self._service_endpoint:
-        #     raise ValueError("AZURE_SPEECH_ENDPOINT is required")
-        if not self._service_region:
-            raise ValueError("AZURE_TRANSLATION_REGION is required")
+
+
         
         
         logger.info(

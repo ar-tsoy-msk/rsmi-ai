@@ -23,8 +23,9 @@ from openai.types.beta.realtime.session import TurnDetection
 #     wrap_tts_for_events
 # )
 from tools import get_free_port
+from azure_translation_model_plugin_llm import AzureOpenAILLM
 
-from azure_translation_model_plugin_llm import PassThroughLLM
+# from azure_translation_model_plugin_llm import PassThroughLLM
 from azure_translation_model_plugin_stt import AzureTranslationSTT,setup_agent_session_events,AgentBusyGate
 import asyncio
 
@@ -53,6 +54,7 @@ async def entrypoint(ctx: agents.JobContext):
     voice = os.environ.get("AGENT_VOICE", "coral")
     gate = AgentBusyGate() 
     room = os.environ.get("ROOM_NAME")
+    language = os.environ.get("LANGUAGE","en")
     language = lang_dict[language]
     other_language = os.environ.get("OTHER_LANGUAGE","en")
     other_language = lang_dict[other_language]
@@ -69,7 +71,13 @@ async def entrypoint(ctx: agents.JobContext):
             room = room
     ),
 
-        llm=PassThroughLLM(),
+        # llm=PassThroughLLM(),
+        llm = AzureOpenAILLM(
+            api_key=os.getenv("AZURE_OPENAI_API_KEY"),
+            azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
+            deployment_name="gpt-4o-mini",
+            temperature=0.0
+        ),
         tts=openai.TTS.with_azure(model="gpt-4o-mini-tts", voice=voice),
         allow_interruptions = True,
         vad = None

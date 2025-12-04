@@ -82,3 +82,4 @@ websocket-client
 fast-langdetect
 azure-storage-blob
 azure-cognitiveservices-speech
+livekit-plugins-azure

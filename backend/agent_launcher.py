@@ -14,7 +14,6 @@ import sqlite3
 import time
 LOGS_DIR = "process_logs"
 os.makedirs(LOGS_DIR, exist_ok=True)
-from shared_interpreter import SharedInterpreter
 from azure_realtime_stt import detect_iso6391
 
 def launch_agent_process(user: str, room: str, voice: str,agent_identity:str,prompt:str,language:str,other_lang:str):

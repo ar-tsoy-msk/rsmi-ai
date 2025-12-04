@@ -15,8 +15,45 @@ import sqlite3
 async def update_sub_tracks(room_name:str,human_interpreter):
     print("Trying to update tracks")
     if human_interpreter:
+            
+        #Need to add checker to see what is the current state of interpreting being used
+        # If AI interpreting is being used then no change
+        
+        #  If AI interpreting is NOT being used, then need to run the code to correctly subscribe to tracks in room    
         # for i in range(5):
-            await asyncio.sleep(1.0)
+        await asyncio.sleep(1.0)
+        try:
+            lkapi = api.LiveKitAPI()
+            room_service = lkapi.room
+            room_response = await room_service.list_rooms(
+            api.room_service.ListRoomsRequest(names=[room_name])
+            )
+
+            if not room_response.rooms:
+                raise ValueError(f"No room found with name: {room_name}")
+
+            raw_metadata = room_response.rooms[0].metadata
+            room_metadata = json.loads(raw_metadata)
+
+            # A dictionary of room participant identity and associated track SID
+            identity_to_tracks = {}
+            response = await room_service.list_participants(
+                api.room_service.ListParticipantsRequest(room=room_name)
+            )
+            participants = response.participants
+    
+            for participant in participants:
+                track_sids = []
+
+                for track in participant.tracks:
+                    track_sids.append(track.sid)
+
+                identity_to_tracks[participant.identity] = track_sids
+
+        finally:
+            await lkapi.aclose()
+
+        if room_metadata["AI"] == False:
             try:
                 lkapi = api.LiveKitAPI()
                 room_service = lkapi.room
@@ -64,34 +101,6 @@ async def update_sub_tracks(room_name:str,human_interpreter):
                         )
                         print(f"🗑️ Removed 'agent_identity' key from user '{participant.identity}' metadata")
                     
-                # A dictionary of room participant identity and associated track SID
-                identity_to_tracks = {}
-                response = await room_service.list_participants(
-                    api.room_service.ListParticipantsRequest(room=room_name)
-                )
-                participants = response.participants
-        
-                for participant in participants:
-                    track_sids = []
-
-                    for track in participant.tracks:
-                        track_sids.append(track.sid)
-
-                    identity_to_tracks[participant.identity] = track_sids
-
-                    # identity = participant.identity
-                    # metadata = json.loads(participant.metadata)
-                    # print("test111123")
-                    # if "language" in metadata:
-                    #     for track in participant.tracks:
-                    #         sid = track.sid
-                    #         muted = track.muted
-                    #         print(identity,sid,muted)
-                        # await room_service.mute_published_track(
-                        #     api.room_service.MuteRoomTrackRequest(
-                        #     room = room_name,identity = identity, track_sid = sid, muted = False
-                        #     )
-                        # )
 
 
                 # print(identity_to_tracks)
@@ -187,6 +196,91 @@ async def update_sub_tracks(room_name:str,human_interpreter):
                 traceback.print_exc()
             finally:
                 await lkapi.aclose()
+        elif room_metadata["AI"] == True:
+            try:
+                lkapi = api.LiveKitAPI()
+                room_service = lkapi.room
+                identity_to_sub = []
+
+                users = []
+                for participant in participants:
+                    metadata = {}
+                    if participant.metadata:
+                        metadata = json.loads(participant.metadata)
+                    
+                    if metadata.get("isInterpreter") is None: 
+                        identity_to_sub.append(participant.identity)
+
+                    # If participant is NOT an interpreter, add to users list
+                    if metadata.get("isInterpreter") is False:
+                        users.append(participant)
+
+                
+
+                # print(identity_to_tracks)
+                # language Set
+                # languages = set()
+
+                
+                #this adds the identity of the doctor to listen to
+                for user in users:      
+                    metadata = json.loads(user.metadata)
+                    language = metadata.get("language")
+                    role = metadata.get("role")
+                    isInt = metadata.get("isInterpreter")
+                    if role == "doctor":
+                        identity_to_sub.append(user.identity)
+
+
+
+
+
+                # # This adds the identity of the agents to list
+                # language_list = list(languages)
+                # for lang in language_list:
+                #     identity_to_sub.append(room_metadata[lang])
+                
+                tracks_to_sub = []
+                for iden in identity_to_sub:
+                    tracks_to_sub.extend(identity_to_tracks[iden])
+
+                
+                human_int_iden = ""
+
+                print(f"Human Int Subscribing to all tracks")
+                for participant in participants:
+                    metadata = {}
+                    if participant.metadata:
+                        metadata = json.loads(participant.metadata)
+                    if metadata.get("isInterpreter") is True:
+                        await room_service.update_subscriptions(
+                            api.room_service.UpdateSubscriptionsRequest(
+                                room=room_name,
+                                identity=participant.identity,
+                                track_sids=tracks_to_sub,
+                                subscribe=True
+                            ))
+                        print(f"User:{participant.identity} subbed to {tracks_to_sub} ")
+                        human_int_iden = participant.identity
+                
+                human_track = []
+                human_track.extend(identity_to_tracks[human_int_iden])
+                print(f"All users Unsubscribing to Human Int")
+                for user in users:
+                    await room_service.update_subscriptions(
+                    api.room_service.UpdateSubscriptionsRequest(
+                        room=room_name,
+                        identity=user.identity,
+                        track_sids=human_track,
+                        subscribe=False
+                    ))
+                    print(f"User:{user.identity} unsubbed from {human_int_iden} ")
+
+
+                                
+            finally:
+                await lkapi.aclose()
+
     else:
         # for i in range(0,5):
             await asyncio.sleep(1.0)
