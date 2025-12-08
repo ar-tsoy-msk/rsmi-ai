@@ -24,7 +24,7 @@ import os
 from datetime import datetime
 from selective_mute import swap_tracks,human_int_sub_swap
 import sqlite3
-from azure_realtime_stt import detect_iso6391
+from tools import detect_iso6391
 import json
 from tools import get_free_port
 from livekit.plugins import openai

@@ -382,3 +382,47 @@ def substring_after_punctuation(text: str, x: int) -> str:
     
     # Return substring from after that punctuation
     return text[end_pos:]
+from typing import Optional, Any
+try:
+    from fast_langdetect import detect as fld_detect, detect_language as fld_detect_language
+except Exception:
+    from fast_langdetect import detect as fld_detect
+    fld_detect_language = None
+
+# Normalize a few old/variant tags -> ISO 639-1
+_NORMALIZE = {
+    "zh-cn": "zh", "zh-tw": "zh", "zh-hans": "zh", "zh-hant": "zh",
+    "pt-br": "pt", "pt-pt": "pt",
+    "iw": "he", "in": "id", "jw": "jv", "fil": "tl",
+}
+
+def detect_iso6391(text: str, *, low_memory: bool = True) -> str:
+    """
+    Detect language with fast_langdetect and return an ISO 639-1 code.
+    Returns 'und' if input is empty or detection fails.
+    """
+    if not text or not text.strip():
+        return "und"
+    try:
+        if callable(fld_detect_language):
+            code = fld_detect_language(text, low_memory=low_memory)
+            if isinstance(code, str):
+                code = code.strip().lower()
+            else:
+                return "und"
+        else:
+            res: Any = fld_detect(text, low_memory=low_memory)
+            if isinstance(res, dict) and "lang" in res:
+                code = str(res["lang"]).strip().lower()
+            elif isinstance(res, str):
+                code = res.strip().lower()
+            else:
+                return "und"
+        
+        if "-" in code:
+            code = code.split("-", 1)[0]
+        code = _NORMALIZE.get(code, code)
+        return code if (len(code) == 2 and code.isalpha()) else "und"
+    except Exception:
+        return "und"
+    

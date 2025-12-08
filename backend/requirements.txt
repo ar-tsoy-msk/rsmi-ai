@@ -82,4 +82,5 @@ websocket-client
 fast-langdetect
 azure-storage-blob
 azure-cognitiveservices-speech
-livekit-plugins-azure
+livekit-plugins-
+redis==5.0.1

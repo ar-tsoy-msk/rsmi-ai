@@ -22,7 +22,7 @@ from livekit.plugins import noise_cancellation
 from livekit import rtc
 import sqlite3
 import signal
-from azure.storage.blob import BlobServiceClient
+from azure.storage.blob import BlobServiceClient, StandardBlobTier
 from azure.core.exceptions import ResourceExistsError
 import io
 
@@ -113,7 +113,7 @@ async def add_transcript_to_cloud(room_name: str):
                 name=f"{room_name}.txt",
                 data=data,
                 overwrite=True,
-                standard_blob_tier="Cool"
+                standard_blob_tier=StandardBlobTier.COOL
             )
         print(f"📤 Uploaded transcript '{room_name}.txt' to Azure Blob Storage.")
         return {"message": f"Transcript '{room_name}.txt' uploaded successfully."}
