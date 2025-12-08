@@ -1,10 +1,11 @@
-import { IonButton, IonContent, IonHeader, IonPage, IonSelect, IonSelectOption, IonToolbar } from "@ionic/react"
+import { IonButton, IonContent, IonHeader, IonIcon, IonPage, IonSelect, IonSelectOption, IonToolbar } from "@ionic/react"
 import { defineMessages, useIntl } from "react-intl"
 import { $language, languageChanged } from "../meetings/units.ts"
 import type { Language } from "../types.ts"
 import { useUnit } from "effector-react"
 import { config } from "../config.ts"
 import { Link } from "react-router-dom"
+import {globeOutline} from "ionicons/icons";
 
 const messages = defineMessages({
   title: {
@@ -38,7 +39,10 @@ export function SelectLanguageScreen() {
 
         <div className="relative">
           <div className="heading-block title flex h-96 w-full flex-row items-center justify-center text-center">
-            {intl.formatMessage(messages.title)}
+            <div>
+              <p>{intl.formatMessage(messages.title)}</p>
+              <IonIcon icon={globeOutline} size="xl" />
+            </div>
           </div>
 
           <div className="flex w-full flex-col gap-4 px-4">

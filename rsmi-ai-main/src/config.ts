@@ -3,6 +3,7 @@ import { Capacitor } from "@capacitor/core"
 const isWeb = Capacitor.getPlatform() === "web"
 
 const webAppUrl = "https://rsmi.poc.azure.mskcc.org"
+// const webAppUrl = "http://localhost:8080"
 
 export const config = {
   platform: Capacitor.getPlatform(),
@@ -16,7 +17,7 @@ export const config = {
     { label: "عربي", value: "ar" },
     { label: "বাংলা", value: "bn" },
   ] as const,
-  // api: isWeb ? "/api" : `http://192.168.1.55:8080/api`, // MARK: dev only
+  // api: 'http://localhost:8080/api', // MARK: dev only
   // api: isWeb ? "/api" : `${webAppUrl}/api`,
   api: `${webAppUrl}/api`,
   videoOptions: {

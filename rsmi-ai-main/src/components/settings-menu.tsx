@@ -14,7 +14,7 @@ export default function SettingsMenu() {
 
   const logout = () => {
     role.onChange(null)
-    router.push("/select-role")
+    router.push("/select-language")
     menuController.close("settings-menu")
   }
 

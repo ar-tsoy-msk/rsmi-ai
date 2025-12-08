@@ -8,6 +8,7 @@ import staticPlugin from "@fastify/static"
 import { z } from "zod"
 import { AccessToken, type AccessTokenOptions, type VideoGrant } from "livekit-server-sdk"
 
+process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = 0
 // import dotenv from "dotenv"
 // dotenv.config({ path: "../.env" })
 
@@ -137,6 +138,7 @@ fastify.post("/api/tokens", async function (request, reply) {
 
   // merge provided metadata (language, voice) with assigned role
   // TODO: move to JWT when implemented
+  console.log({metadata})
   const mergedMetadata = metadata ? JSON.parse(metadata) : {}
   // try {
   //   const base = metadata ? JSON.parse(metadata) : {}
@@ -155,6 +157,7 @@ fastify.post("/api/tokens", async function (request, reply) {
   )
 
   const data: ConnectionDetails = {
+    // serverUrl: 'ws://localhost:8080',
     serverUrl: LIVEKIT_URL,
     roomName: roomName,
     participantToken: participantToken,
@@ -165,6 +168,7 @@ fastify.post("/api/tokens", async function (request, reply) {
 })
 
 function createParticipantToken(userInfo: AccessTokenOptions, roomName: string) {
+  console.log({userInfo})
   const at = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, userInfo)
   at.ttl = "5m"
 

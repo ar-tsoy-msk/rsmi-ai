@@ -18,7 +18,7 @@ export default function LanguageMenu() {
       <IonContent className="ion-padding">
         <div className="flex w-full flex-col">
           {config.languages.map(({ value, label }) => (
-            <button className="menu-button text-start ion-padding" onClick={() => setLanguage(value)}>
+            <button className="menu-button text-start ion-padding" onClick={() => setLanguage(value)} key={value}>
               {label}
             </button>
           ))}
