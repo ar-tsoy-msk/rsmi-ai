@@ -77,6 +77,7 @@ const StartInterpretingRequestSchema = z.object({
 fastify.post("/api/start-interpreting", async function (request, reply) {
   const { roomName: room, voice: agent_voice } = StartInterpretingRequestSchema.parse(request.body)
 
+  fastify.log.info({BACKEND_URL})
   try {
     await fetch(`${BACKEND_URL}/start-interpreting`, {
       method: "POST",
@@ -207,7 +208,10 @@ function createParticipantToken(userInfo: AccessTokenOptions, roomName: string) 
 
   fastify.log.info({ at })
 
-  return at.toJwt()
+  const token = at.toJwt()
+
+  fastify.log.info({ token })
+  return
 }
 
 function getCookieExpirationTime(): Date {
