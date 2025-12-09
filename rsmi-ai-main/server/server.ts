@@ -26,9 +26,9 @@ const { LIVEKIT_URL, COOKIE_SECRET } = EnvVarsSchema.parse(
 
 let BACKEND_URL = process.env.BACKEND_URL
 if (process.env.DEBUG === "true") {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0
   BACKEND_URL = process.env.BACKEND_URL_LOCAL || '/'
 }
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0
 
 type ConnectionDetails = {
   serverUrl: string
