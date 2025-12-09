@@ -7,8 +7,6 @@ import cors from "@fastify/cors"
 import staticPlugin from "@fastify/static"
 import { z } from "zod"
 import { AccessToken, type AccessTokenOptions, type VideoGrant } from "livekit-server-sdk"
-
-process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = 0
 // import dotenv from "dotenv"
 // dotenv.config({ path: "../.env" })
 
@@ -20,12 +18,17 @@ const EnvVarsSchema = z.object({
   LIVEKIT_API_SECRET: z.string(),
   LIVEKIT_URL: z.string(),
   COOKIE_SECRET: z.string(),
-  BACKEND_URL: z.string(),
 })
 
-const { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL, COOKIE_SECRET, BACKEND_URL } = EnvVarsSchema.parse(
+const { LIVEKIT_URL, COOKIE_SECRET } = EnvVarsSchema.parse(
   process.env,
 )
+
+let BACKEND_URL = process.env.BACKEND_URL
+if (process.env.DEBUG === "true") {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0
+  BACKEND_URL = process.env.BACKEND_URL_LOCAL || '/'
+}
 
 type ConnectionDetails = {
   serverUrl: string
@@ -72,7 +75,7 @@ const StartInterpretingRequestSchema = z.object({
 })
 
 fastify.post("/api/start-interpreting", async function (request, reply) {
-  const { roomName, voice } = StartInterpretingRequestSchema.parse(request.body)
+  const { roomName: room, voice: agent_voice } = StartInterpretingRequestSchema.parse(request.body)
 
   try {
     await fetch(`${BACKEND_URL}/start-interpreting`, {
@@ -80,7 +83,7 @@ fastify.post("/api/start-interpreting", async function (request, reply) {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ room: roomName, agent_voice: voice }),
+      body: JSON.stringify({ room, agent_voice }),
     })
   } catch (error) {
     fastify.log.error(error)
@@ -138,7 +141,7 @@ fastify.post("/api/tokens", async function (request, reply) {
 
   // merge provided metadata (language, voice) with assigned role
   // TODO: move to JWT when implemented
-  console.log({metadata})
+  fastify.log.info({ metadata })
   const mergedMetadata = metadata ? JSON.parse(metadata) : {}
   // try {
   //   const base = metadata ? JSON.parse(metadata) : {}
@@ -167,9 +170,30 @@ fastify.post("/api/tokens", async function (request, reply) {
   reply.send(data)
 })
 
+const InterruptSessionRequestSchema = z.object({
+  roomName: z.string(),
+})
+
+fastify.post("/api/interrupt-session", async function (request, reply) {
+  const { roomName: room } = InterruptSessionRequestSchema.parse(request.body)
+
+  try {
+    await fetch(`${BACKEND_URL}/interrupt-session/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ room }),
+    })
+  } catch (error) {
+    fastify.log.error(error)
+    return reply.status(500).send({ error: "Request to backend failed" })
+  }
+})
+
 function createParticipantToken(userInfo: AccessTokenOptions, roomName: string) {
-  console.log({userInfo})
-  const at = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, userInfo)
+  fastify.log.info({ userInfo })
+  const at = new AccessToken(null, null, userInfo)
   at.ttl = "5m"
 
   const grant: VideoGrant = {
@@ -180,6 +204,8 @@ function createParticipantToken(userInfo: AccessTokenOptions, roomName: string) 
     canSubscribe: true,
   }
   at.addGrant(grant)
+
+  fastify.log.info({ at })
 
   return at.toJwt()
 }
