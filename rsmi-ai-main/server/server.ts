@@ -7,8 +7,6 @@ import cors from "@fastify/cors"
 import staticPlugin from "@fastify/static"
 import { z } from "zod"
 import { AccessToken, type AccessTokenOptions, type VideoGrant } from "livekit-server-sdk"
-// import dotenv from "dotenv"
-// dotenv.config({ path: "../.env" })
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -18,16 +16,12 @@ const EnvVarsSchema = z.object({
   LIVEKIT_API_SECRET: z.string(),
   LIVEKIT_URL: z.string(),
   COOKIE_SECRET: z.string(),
+  BACKEND_URL: z.string(),
 })
 
-const { LIVEKIT_URL, COOKIE_SECRET } = EnvVarsSchema.parse(
+const { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL, COOKIE_SECRET, BACKEND_URL } = EnvVarsSchema.parse(
   process.env,
 )
-
-let BACKEND_URL = process.env.BACKEND_URL
-if (process.env.DEBUG === "true") {
-  BACKEND_URL = process.env.BACKEND_URL_LOCAL || '/'
-}
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0
 
 type ConnectionDetails = {
@@ -77,7 +71,6 @@ const StartInterpretingRequestSchema = z.object({
 fastify.post("/api/start-interpreting", async function (request, reply) {
   const { roomName: room, voice: agent_voice } = StartInterpretingRequestSchema.parse(request.body)
 
-  fastify.log.info({BACKEND_URL})
   try {
     await fetch(`${BACKEND_URL}/start-interpreting`, {
       method: "POST",
@@ -137,19 +130,16 @@ fastify.post("/api/tokens", async function (request, reply) {
     expires: getCookieExpirationTime(),
   })
 
-  // assign role implicitly: if room has no participants yet -> doctor, else -> patient
-  // const role = await computeImplicitRole(roomName)
+  const meta = metadata ? JSON.parse(metadata) : {}
+  const role = meta.role || "doctor"
 
   // merge provided metadata (language, voice) with assigned role
-  // TODO: move to JWT when implemented
-  fastify.log.info({ metadata })
-  const mergedMetadata = metadata ? JSON.parse(metadata) : {}
-  // try {
-  //   const base = metadata ? JSON.parse(metadata) : {}
-  //   mergedMetadata = JSON.stringify({ ...base, role })
-  // } catch {
-  //   mergedMetadata = JSON.stringify({ role })
-  // }
+  let mergedMetadata: string
+  try {
+    mergedMetadata = JSON.stringify({ ...meta, role })
+  } catch {
+    mergedMetadata = JSON.stringify({ role })
+  }
 
   const participantToken = await createParticipantToken(
     {
@@ -160,10 +150,7 @@ fastify.post("/api/tokens", async function (request, reply) {
     roomName,
   )
 
-  fastify.log.info({participantToken})
-
   const data: ConnectionDetails = {
-    // serverUrl: 'ws://localhost:8080',
     serverUrl: LIVEKIT_URL,
     roomName: roomName,
     participantToken: participantToken,
@@ -195,8 +182,7 @@ fastify.post("/api/interrupt-session", async function (request, reply) {
 })
 
 function createParticipantToken(userInfo: AccessTokenOptions, roomName: string) {
-  fastify.log.info({ userInfo })
-  const at = new AccessToken(null, null, userInfo)
+  const at = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, userInfo)
   at.ttl = "5m"
 
   const grant: VideoGrant = {
@@ -208,12 +194,7 @@ function createParticipantToken(userInfo: AccessTokenOptions, roomName: string) 
   }
   at.addGrant(grant)
 
-  fastify.log.info({ at })
-
-  const token = at.toJwt()
-
-  fastify.log.info({ token })
-  return token
+  return at.toJwt()
 }
 
 function getCookieExpirationTime(): Date {
