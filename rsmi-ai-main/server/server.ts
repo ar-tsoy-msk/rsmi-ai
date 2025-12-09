@@ -160,6 +160,8 @@ fastify.post("/api/tokens", async function (request, reply) {
     roomName,
   )
 
+  fastify.log.info({participantToken})
+
   const data: ConnectionDetails = {
     // serverUrl: 'ws://localhost:8080',
     serverUrl: LIVEKIT_URL,
