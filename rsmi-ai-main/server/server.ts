@@ -211,7 +211,7 @@ function createParticipantToken(userInfo: AccessTokenOptions, roomName: string) 
   const token = at.toJwt()
 
   fastify.log.info({ token })
-  return
+  return token
 }
 
 function getCookieExpirationTime(): Date {
