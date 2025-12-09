@@ -103,9 +103,9 @@ export const interruptAIFx = attach({
       return
     }
     const response = await HttpClient.post(
-      `${config.api}/interrupt-session/`,
+      `${config.api}/interrupt-session`,
       {
-        room: connectionDetails?.roomName,
+        roomName: connectionDetails?.roomName,
       },
       {
         headers: {
