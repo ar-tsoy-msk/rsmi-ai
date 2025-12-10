@@ -1,10 +1,14 @@
 import { defineMessages, useIntl } from "react-intl"
-import {useIsSpeaking} from "@livekit/components-react";
-import {twMerge} from "tailwind-merge";
+import { useIsSpeaking } from "@livekit/components-react"
+import { twMerge } from "tailwind-merge"
 import { IonIcon } from "@ionic/react"
 import { volumeMediumOutline, volumeMuteOutline } from "ionicons/icons"
 import type { Language, Role } from "../types.ts"
-import type {Participant} from "livekit-client";
+import type { Participant } from "livekit-client"
+import DoctorIcon from "../assets/icons/DoctorIcon.svg"
+import PatientIcon from "../assets/icons/PatientIcon.svg"
+import RobotIcon from "../assets/icons/RobotIcon.svg"
+import InterpreterIcon from "../assets/icons/InterpreterIcon.svg"
 
 export type ParticipantInfo = {
   name?: string
@@ -39,16 +43,27 @@ const messages = defineMessages({
   },
 })
 
+const iconMap = {
+  doctor: DoctorIcon,
+  patient: PatientIcon,
+  caregiver: PatientIcon,
+  interpreter: InterpreterIcon,
+  agent: RobotIcon,
+}
 
-export default function ParticipantCard({ info, hasAtLeastOneAgent }: { info: ParticipantInfo; hasAtLeastOneAgent: boolean }) {
+export default function ParticipantCard({
+  info,
+  hasAtLeastOneAgent,
+}: {
+  info: ParticipantInfo
+  hasAtLeastOneAgent: boolean
+}) {
   const intl = useIntl()
   const isSpeaking = useIsSpeaking(info.participant)
 
   return (
     <div className="p flex flex-row items-center gap-4">
-      <div
-        className={twMerge("h-4 w-4 rounded-full", hasAtLeastOneAgent ? "bg-green-600" : "animate-pulse bg-gray-400")}
-      />
+      <IonIcon className="h-8 w-8" icon={(info.role && iconMap[info.role]) || iconMap.agent} />
 
       <div className="flex flex-1 flex-col">
         <div className="text-2xl font-bold">{info.name}</div>
@@ -68,6 +83,10 @@ export default function ParticipantCard({ info, hasAtLeastOneAgent }: { info: Pa
           />
         </div>
       </div>
+
+      <div
+        className={twMerge("h-4 w-4 rounded-full", hasAtLeastOneAgent ? "bg-green-600" : "animate-pulse bg-gray-400")}
+      />
     </div>
   )
 }

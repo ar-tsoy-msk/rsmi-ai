@@ -22,6 +22,7 @@ const EnvVarsSchema = z.object({
 const { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL, COOKIE_SECRET, BACKEND_URL } = EnvVarsSchema.parse(
   process.env,
 )
+// We need it in case BACKEND_URL is http://localhost:8000
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0
 
 type ConnectionDetails = {

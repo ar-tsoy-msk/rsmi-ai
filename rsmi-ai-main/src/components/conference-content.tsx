@@ -13,10 +13,6 @@ import { tryParse } from "../lib/helpers.ts"
 import endSessionButton from "../assets/icons/endSessionButton.svg"
 
 const messages = defineMessages({
-  welcome: {
-    id: "conference.welcome",
-    defaultMessage: "You have joined the interpreter",
-  },
   exit: {
     id: "conference.exit",
     defaultMessage: "Quit",
@@ -86,6 +82,7 @@ export function ConferenceContent({ onExit, roomId }: Props) {
 
   const pInfo = useMemo(() => getParticipantsInfo(participants), [participants])
   const hasAtLeastOneAgent = useMemo(() => pInfo.agents.length > 0, [pInfo.agents])
+  console.log({pInfo})
 
   const { localParticipant, isMicrophoneEnabled } = useLocalParticipant()
 

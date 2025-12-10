@@ -16,7 +16,6 @@
   - `deep-linking.tsx`: Handles OS open-url events; navigates to `#/join?room=...`.
 - `src/meetings/`
   - `meeting-screen.tsx`: Orchestrates pre-join flow then opens `Conference` inside an `IonModal`.
-  - `pre-join.tsx`: Shows `MeetingConnectionInfo` + `UserPreferences` before token fetch.
   - `user-preferences.tsx`: Collects username, language, voice, interpreter flag, mic enable and device; starts preview track; validates inputs.
   - `conference.tsx`: Connects to LiveKit (`Room`) with chosen options, manages audio tracks and participants list, auto‑mutes logic, exit prompts.
   - `meeting-connection-info.tsx`: QR code + share button + copy‑to‑clipboard.
