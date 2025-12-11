@@ -10,21 +10,21 @@ const messages = defineMessages({
     id: "select_role.title",
     defaultMessage: "Please select your role",
   },
-  i_am_a_doctor: {
-    id: "select_role.i_am_a_doctor",
-    defaultMessage: "I AM A DOCTOR",
+  doctor_button: {
+    id: "select_role.doctor_button",
+    defaultMessage: "I AM THE HEALTHCARE PROVIDER",
   },
-  i_am_a_patient: {
-    id: "select_role.i_am_a_patient",
-    defaultMessage: "I AM A PATIENT",
+  patient_button: {
+    id: "select_role.patient_button",
+    defaultMessage: "I AM THE PATIENT",
   },
-  i_am_a_caregiver: {
-    id: "select_role.i_am_a_caregiver",
-    defaultMessage: "I AM A CAREGIVER",
+  caregiver_button: {
+    id: "select_role.caregiver_button",
+    defaultMessage: "I AM THE CAREGIVER",
   },
-  i_am_an_interpreter: {
-    id: "select_role.i_am_an_interpreter",
-    defaultMessage: "I AM AN INTERPRETER",
+  interpreter_button: {
+    id: "select_role.interpreter_button",
+    defaultMessage: "I AM THE INTERPRETER",
   },
 })
 
@@ -51,22 +51,22 @@ export function SelectRoleScreen() {
           <div className="flex w-full flex-col gap-4 px-4">
             <IonButton expand="block" fill="solid" onClick={() => setRole("doctor")}>
               <div className="flex w-full flex-row items-center justify-center">
-                <div className="mx-2 text-center text-xl">{intl.formatMessage(messages.i_am_a_doctor)}</div>
+                <div className="mx-2 text-center text-xl">{intl.formatMessage(messages.doctor_button)}</div>
               </div>
             </IonButton>
             <IonButton expand="block" fill="solid" onClick={() => setRole("patient")}>
               <div className="flex w-full flex-row items-center justify-center">
-                <div className="mx-2 text-center text-xl">{intl.formatMessage(messages.i_am_a_patient)}</div>
+                <div className="mx-2 text-center text-xl">{intl.formatMessage(messages.patient_button)}</div>
               </div>
             </IonButton>
             <IonButton expand="block" fill="solid" onClick={() => setRole("caregiver")}>
               <div className="flex w-full flex-row items-center justify-center">
-                <div className="mx-2 text-center text-xl">{intl.formatMessage(messages.i_am_a_caregiver)}</div>
+                <div className="mx-2 text-center text-xl">{intl.formatMessage(messages.caregiver_button)}</div>
               </div>
             </IonButton>
             <IonButton expand="block" fill="solid" onClick={() => setRole("interpreter")}>
               <div className="flex w-full flex-row items-center justify-center">
-                <div className="mx-2 text-center text-xl">{intl.formatMessage(messages.i_am_an_interpreter)}</div>
+                <div className="mx-2 text-center text-xl">{intl.formatMessage(messages.interpreter_button)}</div>
               </div>
             </IonButton>
           </div>

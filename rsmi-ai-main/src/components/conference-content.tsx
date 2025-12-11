@@ -1,7 +1,7 @@
 import { defineMessages, useIntl } from "react-intl"
 import { useUnit } from "effector-react"
 import { $interpreterLanguage, $role, interruptAIFx, roleChanged, swapTracksFx } from "../meetings/units.ts"
-import { IonButton, IonContent, IonIcon, useIonAlert, useIonLoading } from "@ionic/react"
+import { IonButton, IonContent, useIonAlert, useIonLoading } from "@ionic/react"
 import { AudioTrack, useLocalParticipant, useParticipants, useTracks } from "@livekit/components-react"
 import { type Participant, Track } from "livekit-client"
 import { useEffect, useMemo } from "react"
@@ -10,7 +10,6 @@ import { MeetingConnectionInfo } from "../meetings/meeting-connection-info.tsx"
 import ParticipantCard, { type ParticipantInfo } from "./participant-card.tsx"
 import { twMerge } from "tailwind-merge"
 import { tryParse } from "../lib/helpers.ts"
-import endSessionButton from "../assets/icons/endSessionButton.svg"
 
 const messages = defineMessages({
   exit: {
@@ -82,7 +81,6 @@ export function ConferenceContent({ onExit, roomId }: Props) {
 
   const pInfo = useMemo(() => getParticipantsInfo(participants), [participants])
   const hasAtLeastOneAgent = useMemo(() => pInfo.agents.length > 0, [pInfo.agents])
-  console.log({pInfo})
 
   const { localParticipant, isMicrophoneEnabled } = useLocalParticipant()
 
@@ -109,7 +107,7 @@ export function ConferenceContent({ onExit, roomId }: Props) {
     const numberOfAgents = pInfo.agents.length
 
     // check if we have enough agents: >= 2 and we have 2 languages (en + another)
-    return !(numberOfAgents >= 2 && numberOfLanguages === 2);
+    return !(numberOfAgents >= 2 && numberOfLanguages === 2)
   }, [hasInterpreter, pInfo.agents, pInfo.info])
 
   useEffect(() => {
@@ -229,7 +227,7 @@ export function ConferenceContent({ onExit, roomId }: Props) {
             </div>
             <div className="primary-actions flex items-center justify-around">
               <IonButton
-                className="p-0"
+                className="w-full"
                 onClick={() =>
                   presentAlert({
                     header: intl.formatMessage(messages.exit),
@@ -240,9 +238,10 @@ export function ConferenceContent({ onExit, roomId }: Props) {
                     ],
                   })
                 }
-                fill="clear"
+                color="danger"
               >
-                <IonIcon style={{ width: "51px", height: '51px' }} icon={endSessionButton} />
+                {/*<IonIcon style={{ width: "51px", height: '51px' }} icon={endSessionButton} />*/}
+                {intl.formatMessage(messages.exit)}
               </IonButton>
             </div>
           </div>
@@ -251,7 +250,6 @@ export function ConferenceContent({ onExit, roomId }: Props) {
     </>
   )
 }
-
 
 function isAgent(participant: Participant) {
   return participant.identity.startsWith("agent-")
@@ -293,4 +291,3 @@ function getParticipantsInfo(participants: Participant[]) {
 
   return { humans, agents, doctors, visitors, info }
 }
-

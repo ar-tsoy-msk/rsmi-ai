@@ -14,10 +14,15 @@ type RoomGateValue = {
 export const RoomGate = createGate<RoomGateValue>()
 
 // MARK: User preferences
-export const usernameChanged = createEvent<string>()
-export const $username = createStore<string>("")
-persist({ store: $username, key: "username" })
-$username.on(usernameChanged, (_, v) => v)
+export const firstNameChanged = createEvent<string>()
+export const $firstName = createStore<string>("")
+persist({ store: $firstName, key: "firstName" })
+$firstName.on(firstNameChanged, (_, v) => v)
+
+export const lastNameChanged = createEvent<string>()
+export const $lastName = createStore<string>("")
+persist({ store: $lastName, key: "lastName" })
+$lastName.on(lastNameChanged, (_, v) => v)
 
 export const languageChanged = createEvent<Language>()
 export const $language = createStore<Language>("en")
@@ -50,7 +55,8 @@ persist({ store: $isInterpreter, key: "isInterpreter" })
 $isInterpreter.on(isInterpreterChanged, (_, v) => v)
 
 export const $userPreferences = combine({
-  username: $username,
+  firstName: $firstName,
+  lastName: $lastName,
   language: $language,
   voice: $voice,
   audioDeviceId: $audioDeviceId,
@@ -60,12 +66,12 @@ export const $userPreferences = combine({
 })
 
 export const $isConnectionParametersValid = combine($userPreferences, RoomGate.state, (preferences, room) => {
-  const { username, audioDeviceId, audioEnabled } = preferences
+  const { firstName, lastName, audioDeviceId, audioEnabled } = preferences
   const { roomId } = room
 
   const cleanRoomId = roomId?.trim().replaceAll(/[^A-Z0-9]/g, "")
 
-  return username.trim() !== "" && audioDeviceId.trim() !== "" && audioEnabled && cleanRoomId?.length === 6
+  return firstName.trim() && lastName.trim() && audioDeviceId.trim() && audioEnabled && cleanRoomId?.length === 6
 })
 
 // MARK: Connection details
@@ -75,12 +81,12 @@ export const $connectionDetails = createStore<ConnectionDetails | null>(null)
 export const loadConnectionDetailsFx = attach({
   source: $userPreferences,
   effect: async (preferences, params: { roomName: string }) => {
-    const { username, language, voice, isInterpreter, role } = preferences
+    const { firstName, lastName, language, voice, isInterpreter, role } = preferences
     const response = await HttpClient.post(
       `${config.api}/tokens`,
       {
         roomName: params.roomName,
-        participantName: username,
+        participantName: `${firstName} ${lastName}`,
         metadata: JSON.stringify({ language, voice, isInterpreter, role }),
       },
       {

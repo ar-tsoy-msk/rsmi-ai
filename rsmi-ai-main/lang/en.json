@@ -50,9 +50,6 @@
   "conference.spanish": {
     "defaultMessage": "Spanish"
   },
-  "conference.welcome": {
-    "defaultMessage": "You have joined the interpreter"
-  },
   "home.app_name": {
     "defaultMessage": "RSMI"
   },
@@ -110,17 +107,17 @@
   "select_language.title": {
     "defaultMessage": "Please select language"
   },
-  "select_role.i_am_a_caregiver": {
-    "defaultMessage": "I AM A CAREGIVER"
+  "select_role.caregiver_button": {
+    "defaultMessage": "I AM THE CAREGIVER"
   },
-  "select_role.i_am_a_doctor": {
-    "defaultMessage": "I AM A DOCTOR"
+  "select_role.doctor_button": {
+    "defaultMessage": "I AM THE HEALTHCARE PROVIDER"
   },
-  "select_role.i_am_a_patient": {
-    "defaultMessage": "I AM A PATIENT"
+  "select_role.interpreter_button": {
+    "defaultMessage": "I AM THE INTERPRETER"
   },
-  "select_role.i_am_an_interpreter": {
-    "defaultMessage": "I AM AN INTERPRETER"
+  "select_role.patient_button": {
+    "defaultMessage": "I AM THE PATIENT"
   },
   "select_role.title": {
     "defaultMessage": "Please select your role"
@@ -134,8 +131,17 @@
   "user_preferences.enable_mic": {
     "defaultMessage": "Enable microphone"
   },
-  "user_preferences.is_interpreter_label": {
-    "defaultMessage": "I am an interpreter"
+  "user_preferences.first_name_label": {
+    "defaultMessage": "My first name"
+  },
+  "user_preferences.first_name_placeholder": {
+    "defaultMessage": "Please enter your first name"
+  },
+  "user_preferences.last_name_label": {
+    "defaultMessage": "My last name"
+  },
+  "user_preferences.last_name_placeholder": {
+    "defaultMessage": "Please enter your last name"
   },
   "user_preferences.mic_label": {
     "defaultMessage": "Microphone"
@@ -145,12 +151,6 @@
   },
   "user_preferences.save_label": {
     "defaultMessage": "SAVE"
-  },
-  "user_preferences.user_label": {
-    "defaultMessage": "My name"
-  },
-  "user_preferences.user_placeholder": {
-    "defaultMessage": "Please enter your name"
   },
   "user_preferences.voice_female": {
     "defaultMessage": "Female"

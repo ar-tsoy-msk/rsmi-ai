@@ -3,10 +3,12 @@ import { defineMessages, useIntl } from "react-intl"
 import { useUnit } from "effector-react"
 import {
   $audioDeviceId,
-  $username,
+  $firstName,
+  $lastName,
   $voice,
   audioDeviceIdChanged,
-  usernameChanged,
+  firstNameChanged,
+  lastNameChanged,
   voiceChanged,
 } from "../meetings/units"
 import type { Voice } from "../types"
@@ -22,23 +24,31 @@ const messages = defineMessages({
     id: "settings.title",
     defaultMessage: "Please provide some details",
   },
-  userLabel: {
-    id: "user_preferences.user_label",
-    defaultMessage: "My name",
+  first_name_label: {
+    id: "user_preferences.first_name_label",
+    defaultMessage: "My first name",
   },
-  userPlaceholder: {
-    id: "user_preferences.user_placeholder",
-    defaultMessage: "Please enter your name",
+  last_name_label: {
+    id: "user_preferences.last_name_label",
+    defaultMessage: "My last name",
   },
-  voiceLabel: {
+  first_name_placeholder: {
+    id: "user_preferences.first_name_placeholder",
+    defaultMessage: "Please enter your first name",
+  },
+  last_name_placeholder: {
+    id: "user_preferences.last_name_placeholder",
+    defaultMessage: "Please enter your last name",
+  },
+  voice_label: {
     id: "user_preferences.voice_label",
     defaultMessage: "My translated voice",
   },
-  micLabel: {
+  mic_label: {
     id: "user_preferences.mic_label",
     defaultMessage: "Microphone",
   },
-  saveLabel: {
+  save_label: {
     id: "user_preferences.save_label",
     defaultMessage: "SAVE",
   },
@@ -59,7 +69,8 @@ const voicesMessages = defineMessages({
 export function SettingsScreen({ onError }: { onError?: (error: Error) => void }) {
   const intl = useIntl()
 
-  const username = useUnit({ value: $username, onChange: usernameChanged })
+  const firstName = useUnit({ value: $firstName, onChange: firstNameChanged })
+  const lastName = useUnit({ value: $lastName, onChange: lastNameChanged })
   const voice = useUnit({ value: $voice, onChange: voiceChanged })
   const audioDeviceId = useUnit({ value: $audioDeviceId, onChange: audioDeviceIdChanged })
   const tracks = usePreviewTracks(
@@ -84,35 +95,30 @@ export function SettingsScreen({ onError }: { onError?: (error: Error) => void }
         <IonList class="pr-4">
           <IonItem>
             <IonInput
-              id="username"
-              name="username"
+              id="firstName"
+              name="firstName"
               type="text"
-              value={username.value}
-              placeholder={intl.formatMessage(messages.userPlaceholder)}
-              onIonChange={(inputEl) => username.onChange(inputEl.target.value as string)}
+              value={firstName.value}
+              placeholder={intl.formatMessage(messages.first_name_placeholder)}
+              onIonChange={(inputEl) => firstName.onChange(inputEl.target.value as string)}
               labelPlacement="stacked"
-              label={intl.formatMessage(messages.userLabel)}
+              label={intl.formatMessage(messages.first_name_label)}
               autocomplete="off"
             />
           </IonItem>
-
-          {/*<IonItem>*/}
-          {/*  <IonSelect*/}
-          {/*    id="language"*/}
-          {/*    name="language"*/}
-          {/*    value={language.value}*/}
-          {/*    onIonChange={(inputEl) => language.onChange(inputEl.target.value as Language)}*/}
-          {/*    labelPlacement="stacked"*/}
-          {/*    label={intl.formatMessage(messages.preferredLanguageLabel)}*/}
-          {/*    interface="action-sheet"*/}
-          {/*  >*/}
-          {/*    {config.languages.map((language) => (*/}
-          {/*      <IonSelectOption key={language.value} value={language.value}>*/}
-          {/*        {language.label}*/}
-          {/*      </IonSelectOption>*/}
-          {/*    ))}*/}
-          {/*  </IonSelect>*/}
-          {/*</IonItem>*/}
+          <IonItem>
+            <IonInput
+              id="lastName"
+              name="lastName"
+              type="text"
+              value={lastName.value}
+              placeholder={intl.formatMessage(messages.last_name_placeholder)}
+              onIonChange={(inputEl) => lastName.onChange(inputEl.target.value as string)}
+              labelPlacement="stacked"
+              label={intl.formatMessage(messages.last_name_label)}
+              autocomplete="off"
+            />
+          </IonItem>
 
           <IonItem>
             <IonSelect
@@ -121,7 +127,7 @@ export function SettingsScreen({ onError }: { onError?: (error: Error) => void }
               value={voice.value}
               onIonChange={(inputEl) => voice.onChange(inputEl.target.value as Voice)}
               labelPlacement="stacked"
-              label={intl.formatMessage(messages.voiceLabel)}
+              label={intl.formatMessage(messages.voice_label)}
               interface="action-sheet"
             >
               {["male", "female"].map((voice) => (
@@ -140,27 +146,16 @@ export function SettingsScreen({ onError }: { onError?: (error: Error) => void }
               track={audioTrack}
               requestPermissions={true}
               disabled={false}
-              label={intl.formatMessage(messages.micLabel)}
+              label={intl.formatMessage(messages.mic_label)}
             />
           </IonItem>
-
-          {/*<IonItem>*/}
-          {/*  <IonToggle*/}
-          {/*    id="isInterpreter"*/}
-          {/*    name="isInterpreter"*/}
-          {/*    checked={isInterpreter.value}*/}
-          {/*    onIonChange={(inputEl) => isInterpreter.onChange(inputEl.target.checked)}*/}
-          {/*  >*/}
-          {/*    {intl.formatMessage(messages.isInterpreterLabel)}*/}
-          {/*  </IonToggle>*/}
-          {/*</IonItem>*/}
         </IonList>
 
         <div className="absolute bottom-0 flex w-full flex-col gap-4 p-4">
           <Link to={`/`}>
             <IonButton expand="block" fill="solid">
               <div className="flex w-full flex-row items-center justify-center">
-                <div className="mx-2 text-center text-xl">{intl.formatMessage(messages.saveLabel)}</div>
+                <div className="mx-2 text-center text-xl">{intl.formatMessage(messages.save_label)}</div>
               </div>
             </IonButton>
           </Link>

@@ -1,11 +1,21 @@
-import { IonButton, IonContent, IonHeader, IonIcon, IonPage, IonSelect, IonSelectOption, IonToolbar } from "@ionic/react"
+import {
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonPage,
+  IonSelect,
+  IonSelectOption,
+  IonToolbar,
+} from "@ionic/react"
 import { defineMessages, useIntl } from "react-intl"
 import { $language, languageChanged } from "../meetings/units.ts"
 import type { Language } from "../types.ts"
 import { useUnit } from "effector-react"
 import { config } from "../config.ts"
 import { Link } from "react-router-dom"
-import {globeOutline} from "ionicons/icons";
+import { globeOutline } from "ionicons/icons"
+import { useRef } from "react"
 
 const messages = defineMessages({
   title: {
@@ -30,6 +40,8 @@ export function SelectLanguageScreen() {
   const intl = useIntl()
   const language = useUnit({ value: $language, onChange: languageChanged })
 
+  const langSelectRef = useRef(null)
+
   return (
     <IonPage className="settings-screen">
       <IonContent>
@@ -41,7 +53,6 @@ export function SelectLanguageScreen() {
           <div className="heading-block title flex h-96 w-full flex-row items-center justify-center text-center">
             <div>
               <p>{intl.formatMessage(messages.title)}</p>
-              <IonIcon icon={globeOutline} size="xl" />
             </div>
           </div>
 
@@ -54,7 +65,11 @@ export function SelectLanguageScreen() {
               labelPlacement="stacked"
               label={intl.formatMessage(messages.preferredLanguageLabel)}
               interface="action-sheet"
+              ref={langSelectRef}
             >
+              <IonButton slot="start" fill="clear" onClick={() => langSelectRef?.current?.open()}>
+                <IonIcon icon={globeOutline} size="xl" />
+              </IonButton>
               {config.languages.map((language) => (
                 <IonSelectOption key={language.value} value={language.value}>
                   {language.label}

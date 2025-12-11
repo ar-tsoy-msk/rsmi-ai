@@ -1,73 +1,69 @@
-import { useMemo, type FormEvent } from "react"
+import { type FormEvent, useMemo } from "react"
 import type { LocalAudioTrack } from "livekit-client"
-import { useGate, useUnit } from "effector-react"
 import { Track } from "livekit-client"
+import { useGate, useUnit } from "effector-react"
 import { defineMessages, useIntl } from "react-intl"
-import { IonButton, IonInput, IonList, IonSelect, IonSelectOption, IonSpinner, IonToggle } from "@ionic/react"
+import { IonButton, IonInput, IonItem, IonList, IonSelect, IonSelectOption, IonSpinner } from "@ionic/react"
 
 import { config } from "../config"
 import { MediaDeviceSelect } from "./media-device-select"
-import { IonItem } from "@ionic/react"
 
 import type { Language, Voice } from "../types"
 import {
   $audioDeviceId,
   $audioEnabled,
+  $firstName,
   $isConnectionParametersValid,
-  $isInterpreter,
   $language,
-  $username,
+  $lastName,
   $voice,
   audioDeviceIdChanged,
   audioEnabledChanged,
-  isInterpreterChanged,
+  firstNameChanged,
   languageChanged,
+  lastNameChanged,
   loadConnectionDetailsFx,
   RoomGate,
-  usernameChanged,
   voiceChanged,
 } from "./units"
 import { TrackToggle, usePreviewTracks } from "@livekit/components-react"
 
 const messages = defineMessages({
-  micLabel: {
+  mic_label: {
     id: "user_preferences.mic_label",
     defaultMessage: "Microphone",
   },
-
-  enableMic: {
+  enable_mic: {
     id: "user_preferences.enable_mic",
     defaultMessage: "Enable microphone",
   },
-
-  disableMic: {
+  disable_mic: {
     id: "user_preferences.disable_mic",
     defaultMessage: "Disable microphone",
   },
-
-  userLabel: {
-    id: "user_preferences.user_label",
-    defaultMessage: "My name",
+  first_name_label: {
+    id: "user_preferences.first_name_label",
+    defaultMessage: "My first name",
   },
-
-  userPlaceholder: {
-    id: "user_preferences.user_placeholder",
-    defaultMessage: "Please enter your name",
+  last_name_label: {
+    id: "user_preferences.last_name_label",
+    defaultMessage: "My last name",
   },
-
-  preferredLanguageLabel: {
+  first_name_placeholder: {
+    id: "user_preferences.first_name_placeholder",
+    defaultMessage: "Please enter your first name",
+  },
+  last_name_placeholder: {
+    id: "user_preferences.last_name_placeholder",
+    defaultMessage: "Please enter your last name",
+  },
+  preferred_language_label: {
     id: "user_preferences.preferred_language_label",
     defaultMessage: "My language",
   },
-
-  voiceLabel: {
+  voice_label: {
     id: "user_preferences.voice_label",
     defaultMessage: "My translated voice",
-  },
-
-  isInterpreterLabel: {
-    id: "user_preferences.is_interpreter_label",
-    defaultMessage: "I am an interpreter",
   },
 })
 
@@ -95,12 +91,12 @@ export function UserPreferences({ roomId, onSubmit, onError, submitButtonLabel }
 
   const intl = useIntl()
 
-  const username = useUnit({ value: $username, onChange: usernameChanged })
+  const firstName = useUnit({ value: $firstName, onChange: firstNameChanged })
+  const lastName = useUnit({ value: $lastName, onChange: lastNameChanged })
   const language = useUnit({ value: $language, onChange: languageChanged })
   const voice = useUnit({ value: $voice, onChange: voiceChanged })
   const audioEnabled = useUnit({ value: $audioEnabled, onChange: audioEnabledChanged })
   const audioDeviceId = useUnit({ value: $audioDeviceId, onChange: audioDeviceIdChanged })
-  const isInterpreter = useUnit({ value: $isInterpreter, onChange: isInterpreterChanged })
   const isSubmitting = useUnit(loadConnectionDetailsFx.pending)
 
   const tracks = usePreviewTracks(
@@ -111,10 +107,7 @@ export function UserPreferences({ roomId, onSubmit, onError, submitButtonLabel }
     onError,
   )
 
-  const audioTrack = useMemo(
-    () => tracks?.find((x) => x.kind === Track.Kind.Audio) as LocalAudioTrack,
-    [tracks],
-  )
+  const audioTrack = useMemo(() => tracks?.find((x) => x.kind === Track.Kind.Audio) as LocalAudioTrack, [tracks])
 
   const isValid = useUnit($isConnectionParametersValid)
 
@@ -137,7 +130,7 @@ export function UserPreferences({ roomId, onSubmit, onError, submitButtonLabel }
             audioEnabled.onChange(!audioEnabled.value)
           }}
         >
-          {audioEnabled.value ? intl.formatMessage(messages.disableMic) : intl.formatMessage(messages.enableMic)}
+          {audioEnabled.value ? intl.formatMessage(messages.disable_mic) : intl.formatMessage(messages.enable_mic)}
         </TrackToggle>
 
         <IonItem>
@@ -148,20 +141,31 @@ export function UserPreferences({ roomId, onSubmit, onError, submitButtonLabel }
             track={audioTrack}
             requestPermissions={true}
             disabled={!audioEnabled.value}
-            label={intl.formatMessage(messages.micLabel)}
+            label={intl.formatMessage(messages.mic_label)}
           />
         </IonItem>
 
         <IonItem>
           <IonInput
-            id="username"
-            name="username"
+            id="firstName"
+            name="firstName"
             type="text"
-            value={username.value}
-            placeholder={intl.formatMessage(messages.userPlaceholder)}
-            onIonChange={(inputEl) => username.onChange(inputEl.target.value as string)}
+            value={firstName.value}
+            placeholder={intl.formatMessage(messages.first_name_placeholder)}
+            onIonChange={(inputEl) => firstName.onChange(inputEl.target.value as string)}
             labelPlacement="stacked"
-            label={intl.formatMessage(messages.userLabel)}
+            label={intl.formatMessage(messages.first_name_label)}
+            autocomplete="off"
+          />
+          <IonInput
+            id="lastName"
+            name="lastName"
+            type="text"
+            value={lastName.value}
+            placeholder={intl.formatMessage(messages.last_name_placeholder)}
+            onIonChange={(inputEl) => lastName.onChange(inputEl.target.value as string)}
+            labelPlacement="stacked"
+            label={intl.formatMessage(messages.last_name_label)}
             autocomplete="off"
           />
         </IonItem>
@@ -173,7 +177,7 @@ export function UserPreferences({ roomId, onSubmit, onError, submitButtonLabel }
             value={language.value}
             onIonChange={(inputEl) => language.onChange(inputEl.target.value as Language)}
             labelPlacement="stacked"
-            label={intl.formatMessage(messages.preferredLanguageLabel)}
+            label={intl.formatMessage(messages.preferred_language_label)}
             interface="action-sheet"
           >
             {config.languages.map((language) => (
@@ -191,7 +195,7 @@ export function UserPreferences({ roomId, onSubmit, onError, submitButtonLabel }
             value={voice.value}
             onIonChange={(inputEl) => voice.onChange(inputEl.target.value as Voice)}
             labelPlacement="stacked"
-            label={intl.formatMessage(messages.voiceLabel)}
+            label={intl.formatMessage(messages.voice_label)}
             interface="action-sheet"
           >
             {["male", "female"].map((voice) => (
@@ -200,17 +204,6 @@ export function UserPreferences({ roomId, onSubmit, onError, submitButtonLabel }
               </IonSelectOption>
             ))}
           </IonSelect>
-        </IonItem>
-
-        <IonItem>
-          <IonToggle
-            id="isInterpreter"
-            name="isInterpreter"
-            checked={isInterpreter.value}
-            onIonChange={(inputEl) => isInterpreter.onChange(inputEl.target.checked)}
-          >
-            {intl.formatMessage(messages.isInterpreterLabel)}
-          </IonToggle>
         </IonItem>
       </IonList>
 
