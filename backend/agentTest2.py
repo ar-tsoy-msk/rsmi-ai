@@ -29,7 +29,7 @@ import os
 from azure_translation_model_plugin_llm import AzureOpenAILLM
 from azure_translation_model_plugin_stt import AzureTranslationSTT,setup_agent_session_events
 logger = logging.getLogger("basic-agent")
-from livekit.plugins import azure
+# from livekit.plugins import azure
 load_dotenv()
 
 # source Language -> transcriper can recongize this language

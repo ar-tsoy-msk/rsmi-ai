@@ -10,7 +10,6 @@ import signal
 from livekit import api
 from dotenv import load_dotenv
 load_dotenv()
-import sqlite3
 import time
 LOGS_DIR = "process_logs"
 os.makedirs(LOGS_DIR, exist_ok=True)
@@ -20,7 +19,7 @@ def launch_agent_process(user: str, room: str, voice: str,agent_identity:str,pro
 
     timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
     log_file_path = os.path.join(LOGS_DIR, f"{agent_identity}_{timestamp}.txt")
-
+    print(log_file_path)
 
 
     # Setup environment variables for the subprocess
@@ -52,13 +51,7 @@ def launch_agent_process(user: str, room: str, voice: str,agent_identity:str,pro
     print(f"[launcher] Parent PID={os.getpid()} spawned agent {agent_identity} "
           f"PID={process.pid} | PGID={os.getpgid(process.pid)}")
     pgid = os.getpgid(process.pid)
-    conn = sqlite3.connect("processes.db")
-    cursor = conn.cursor()
-    cursor.execute(
-    "INSERT INTO room_processes (room, pid) VALUES (?, ?)",
-    (room, process.pid))
-    conn.commit()
-    conn.close()
+
 
     # Function to monitor room and terminate when needed
     def monitor_room_and_process(p,pgid, room_name, agent_id):

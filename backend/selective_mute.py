@@ -9,10 +9,29 @@ from livekit import rtc
 from livekit.plugins import noise_cancellation
 import traceback
 from livekit.api import UpdateParticipantRequest, ParticipantPermission
-import sqlite3
-
+from api_server import cache
 
 async def update_sub_tracks(room_name:str,human_interpreter):
+    """
+    Livekit 
+    Subscribing to tracks - get user to subscribe to given 
+
+
+     Method called whenever a new user joins
+     Function: Depending on the state of the session, updates the audio tracks that each user is subscribed to 
+
+     3 different scenarios
+        -Human Interpreter in room with AI Interpreting Ongoing
+            Intended Result: Human interpreter should be able to hear entire session and be able to act as Quality Check of AI Interpretation 
+
+        -Human Interpreter in room with NO AI Interpreting Ongoing
+            Intended Result: Enable room to allow for Remote Simulateous Medical Interpreting with Human Interpreter
+
+        -No Human Interpreter in room, with AI Interpreting
+            Intended Result: Doctor/Caregiver/Patient should be able to communicate with each other via AI Interpretation
+    
+
+    """
     print("Trying to update tracks")
     if human_interpreter:
             
@@ -20,7 +39,6 @@ async def update_sub_tracks(room_name:str,human_interpreter):
         # If AI interpreting is being used then no change
         
         #  If AI interpreting is NOT being used, then need to run the code to correctly subscribe to tracks in room    
-        # for i in range(5):
         await asyncio.sleep(1.0)
         try:
             lkapi = api.LiveKitAPI()
@@ -72,8 +90,10 @@ async def update_sub_tracks(room_name:str,human_interpreter):
                         metadata = json.loads(participant.metadata)
 
                     # If participant is NOT an interpreter, add to users list
-                    if metadata.get("isInterpreter") is False:
-                        users.append(participant)
+                    if "role" in metadata:
+                        role = metadata.get("role")
+                        if role != "interpreter":
+                            users.append(participant)
 
                     # If participant has an assigned agent, remove it from the room
                     if "agent_identity" in metadata:
@@ -208,12 +228,17 @@ async def update_sub_tracks(room_name:str,human_interpreter):
                     if participant.metadata:
                         metadata = json.loads(participant.metadata)
                     
-                    if metadata.get("isInterpreter") is None: 
+                    if metadata.get("role") is None:
                         identity_to_sub.append(participant.identity)
+                    
+                    # if metadata.get("isInterpreter") is None: 
+                    #     identity_to_sub.append(participant.identity)
 
                     # If participant is NOT an interpreter, add to users list
-                    if metadata.get("isInterpreter") is False:
+                    if metadata.get("role") == "doctor" or metadata.get("role") == "patient" or metadata.get("role") == "caregiver" :
                         users.append(participant)
+                    # if metadata.get("isInterpreter") is False:
+                    #     users.append(participant)
 
                 
 
@@ -224,10 +249,11 @@ async def update_sub_tracks(room_name:str,human_interpreter):
                 
                 #this adds the identity of the doctor to listen to
                 for user in users:      
+                    print(user)
                     metadata = json.loads(user.metadata)
+
                     language = metadata.get("language")
                     role = metadata.get("role")
-                    isInt = metadata.get("isInterpreter")
                     if role == "doctor":
                         identity_to_sub.append(user.identity)
 
@@ -252,7 +278,7 @@ async def update_sub_tracks(room_name:str,human_interpreter):
                     metadata = {}
                     if participant.metadata:
                         metadata = json.loads(participant.metadata)
-                    if metadata.get("isInterpreter") is True:
+                    if metadata.get("role") == "interpreter":
                         await room_service.update_subscriptions(
                             api.room_service.UpdateSubscriptionsRequest(
                                 room=room_name,
@@ -435,9 +461,9 @@ async def human_int_sub_swap(room_name:str,lang:str):
     users = []
     for participant in participants:
         if "role" in participant.metadata:
-            if not json.loads(participant.metadata).get("isInterpreter"):
+            if json.loads(participant.metadata).get("role") != "interpreter":
                 users.append(participant)
-            elif json.loads(participant.metadata).get("isInterpreter"):
+            elif json.loads(participant.metadata).get("role") == "interpreter":
                 interpter_id = participant.identity
 
     identity_to_tracks = {}
@@ -512,19 +538,14 @@ async def human_int_sub_swap(room_name:str,lang:str):
     print(f"Subscribed to tracks {tracks_to_sub}")
     print(f"Unsubscribed to tracks {tracks_to_unsub}")
 
-    # Update the local database to show changes
-    conn = sqlite3.connect("interpreters.db")  
-    cursor = conn.cursor()  
-    cursor.execute(
-        "UPDATE room_interpreters SET int_sub_lang = ? WHERE room = ?",
-        (lang, room_name)
-    )
-    print(f"Updated db Interpreter now listening to {lang} group.")
-    conn.commit()
-    conn.close()
+
+    print(f"Updated cache, Interpreter now listening to {lang} group.")
+
+    cache.update_int_sub_lang(room_name, lang)
     await lkapi.aclose()
 
-
+# Function used to update who is listening to the Human interpreter
+# 
 async def swap_tracks(room_name:str,lang:str,line:str):
     print("----------------------")
     print("Line seen: ",line)
@@ -532,16 +553,8 @@ async def swap_tracks(room_name:str,lang:str,line:str):
     lkapi = api.LiveKitAPI()
     room_service = lkapi.room
 
-    # Connect to the database
-    conn = sqlite3.connect("interpreters.db")
-     # Cursor
-    cursor = conn.cursor()
 
-    cursor.execute("SELECT lang FROM room_interpreters WHERE room = ?", (room_name,))
-    row = cursor.fetchone()
-    conn.commit()
-    conn.close()
-    curr_int_lang = row
+    curr_int_lang = cache.get_lang(room_name) 
     # First get the language metadata of interpreter
 
     response = await room_service.list_participants(
@@ -557,12 +570,20 @@ async def swap_tracks(room_name:str,lang:str,line:str):
         metadata = {}
         if participant.metadata:
             metadata = json.loads(participant.metadata)
+        
+        if "role" in metadata:
+            role = metadata.get("role")
+            if role != "interpreter":
+                users.append(participant)     
+            elif role == "interpreter":
+                interpreter.append(participant)
 
-        # If participant is NOT an interpreter, add to users list
-        if metadata.get("isInterpreter") is False:
-            users.append(participant)
-        elif metadata.get("isInterpreter") is True:
-            interpreter.append(participant)
+        # # If participant is NOT an interpreter, add to users list
+        # if metadata.get("isInterpreter") is False:
+        #     users.append(participant)
+        # elif metadata.get("isInterpreter") is True:
+        #     interpreter.append(participant)
+
     int_track = []
     for i in interpreter:
         for track in i.tracks:
@@ -638,17 +659,10 @@ async def swap_tracks(room_name:str,lang:str,line:str):
             
         print("Swapped Users listening to interpreter!")
         print("----------------------")
-        conn = sqlite3.connect("interpreters.db")
-            # Cursor
-        cursor = conn.cursor()
-        # Need to update the interpreter metadata so it is up to date
-        cursor.execute(
-            "UPDATE room_interpreters SET lang = ? WHERE room = ?",
-            (lang, room_name)
-        )
-        print(f"Updated db Interpreter now speaking to {lang} group.")
-        conn.commit()
-        conn.close()
+
+        cache.update_lang(room_name, lang) 
+
+
         await lkapi.aclose()
 
 

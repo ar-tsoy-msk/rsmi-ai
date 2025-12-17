@@ -12,6 +12,10 @@ Steps
 
 Run api server 'uvicorn api_server:app --port 8000'
 
+Run Redis Cache Server
+docker run -d -p 6379:6379 redis:latest
+
+
 Explaination of Files
     api_server.py 
         API server

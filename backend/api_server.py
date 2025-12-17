@@ -7,7 +7,7 @@ import threading
 from fastapi import Path
 import subprocess
 import asyncio
-from selective_mute import update_sub_tracks
+
 from fastapi.responses import FileResponse
 from fastapi.responses import JSONResponse, StreamingResponse
 from livekit import api 
@@ -20,15 +20,15 @@ import glob
 import re
 from livekit.plugins import noise_cancellation
 from livekit import rtc
-import sqlite3
 import signal
 from azure.storage.blob import BlobServiceClient, StandardBlobTier
 from azure.core.exceptions import ResourceExistsError
 import io
-
+from room_cache import RoomInterpreterCache
 load_dotenv()
 
 app = FastAPI()
+cache = RoomInterpreterCache() 
 log_buffers = {}
 
 # Needed for /start-interpreting/ endpoint whenever new user joins a room 
@@ -95,7 +95,7 @@ async def add_transcript_to_cloud(room_name: str):
     blob_service_client = BlobServiceClient.from_connection_string(connection_string)
     container_name = "transcripts"
 
-    # Ensure container exists (without race conditions)
+    # Ensure container exists
     container_client = blob_service_client.get_container_client(container_name)
     if not container_client.exists():
         container_client.create_container()
@@ -167,30 +167,17 @@ async def monitor_room_lifecycle(room_name: str):
     room_monitors.pop(room_name, None)
     print(f"[MONITOR] Stopped for room '{room_name}'")
 
-# NEED TO ADD HANDSHAKE METHOD TO MAKE SURE IT IS ABLE TO CONNECT TO DNS
-# NEED TO FIND A WAY TO DO TASKS IN PARRALLE WITHOUT FILLING UP PORTS
-# Look into how agents are being deployed, makybe do the same for watching logs
+
 @app.post("/start-interpreting/")
 async def launch_agents(req: AgentLaunchRequest):
+    from selective_mute import update_sub_tracks
+    """
+    Called everytime new user joins a session, determines what needs to be done depending on room state
 
-    # Connect to the database
-    conn = sqlite3.connect("interpreters.db")
-    # Cursor
-    cursor = conn.cursor()
-
-    # Create table for room/interpreter mapping
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS room_interpreters (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        room TEXT NOT NULL,
-        interpreter_identity TEXT NOT NULL,
-        lang TEXT,
-        int_sub_lang TEXT
-    )
-    """)
-    conn.commit()
-    conn.close()
-
+    Starts Interpreter Agents
+    Starts Transcription Agent
+    Creates Room Monitor
+    """
     
     # Since we are updating the room metadata for each successfully released agent for a language group, we can just check the room metadata lang group
     lkapi = api.LiveKitAPI()
@@ -208,7 +195,6 @@ async def launch_agents(req: AgentLaunchRequest):
 
     # Get info if there is a partcipant that is a human interpreter, if so we stop the current agent processes
     contains_interpreter = False
-    participants = response.participants
     human_interpreter = ""
     temp_lang = ""
 
@@ -216,8 +202,9 @@ async def launch_agents(req: AgentLaunchRequest):
     for p in participants:
         if "language" in p.metadata:
             language_set.add(json.loads(p.metadata).get("language"))
-        if "isInterpreter" in p.metadata:
-            if json.loads(p.metadata).get("isInterpreter") == True:
+        if "role" in p.metadata:
+            role = json.loads(p.metadata).get("role")
+            if role == "interpreter":
                 contains_interpreter = True
                 human_interpreter = p.identity.split("__")[0]
                 temp_lang = json.loads(p.metadata).get("language")
@@ -228,25 +215,25 @@ async def launch_agents(req: AgentLaunchRequest):
     #Have a local database interpreter.db that is used to store who the human interpreter is in the room, since we need to access it many times
     if contains_interpreter:
         print(f"Database is updated with the room and interpreter!{req.room},{human_interpreter},{temp_lang}")
-        conn = sqlite3.connect("interpreters.db")
-        # Cursor
-        cursor = conn.cursor()
-        # Update the database here
-        cursor.execute(
-            "INSERT INTO room_interpreters (room, interpreter_identity, lang,int_sub_lang) VALUES (?, ?, ?,?)",
-            (req.room, human_interpreter,"en",'en')
+        cache.store_interpreter(
+            room=req.room,
+            interpreter_identity=human_interpreter,
+            lang='en',              
+            int_sub_lang='en'       
         )
 
-        cursor.execute("SELECT interpreter_identity, lang, int_sub_lang FROM room_interpreters WHERE room = ?", (req.room,))
-        row = cursor.fetchone()
-        conn.commit()
-        conn.close()
+        row = cache.get_room_data(req.room)
+
+        if cache.room_exists(req.room):
+            interpreter = cache.get_interpreter_identity(req.room)
+            lang = cache.get_lang(req.room)
+            int_sub_lang = cache.get_int_sub_lang(req.room)
 
         if row:
-            interpreter, lang,int_sub_lang = row  # unpack directly
             print(f"Info Verification: Room: {req.room}, Interpreter: {interpreter}, Language: {lang}, Interpreter Subscribed Lang Group:{int_sub_lang}")
         else:
             print("No interpreter found for that room.")
+        
         await update_sub_tracks(req.room,p)
     else:
         # Only release the agents if there is more than 1 human user in the room and if there is 2 language groups currently in the room
@@ -390,6 +377,9 @@ async def launch_agents(req: AgentLaunchRequest):
                                 
                             #     for i in temp:
                             #         print(i)
+                            for p in participants:
+                                print(p.identity)
+                                print(p.metadata)
 
                             await update_sub_tracks(req.room,False)
 
@@ -530,7 +520,11 @@ async def launch_agents(req: AgentLaunchRequest):
 
         await lkapi.aclose()
 
+
 async def watch_log_file(log_file_path, trigger_action, room_name):
+    """
+    Used to monitor log file to know when to trigger selective mute function
+    """
     if not asyncio.iscoroutinefunction(trigger_action):
         raise ValueError("trigger_action must be a coroutine function.")
 
@@ -547,6 +541,9 @@ async def watch_log_file(log_file_path, trigger_action, room_name):
         print(f"Error watching log file: {e}")
 
 async def process_log_line(log_line, trigger_action, room_name):
+    """
+    Calls the function when correct log line is seen
+    """
     try:
         # Strip ANSI color codes
         ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
@@ -665,24 +662,9 @@ def get_transcript(room: str):
 
 @app.post("/swap-tracks/")
 async def change_tracks(req:SwapTrackRequest):
-
-    # # Connect to the database
-    # conn = sqlite3.connect("interpreters.db")
-    # # Cursor
-    # cursor = conn.cursor()
-
-    # # Create table for room/interpreter mapping
-    # cursor.execute("""
-    # CREATE TABLE IF NOT EXISTS room_interpreters (
-    #     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    #     room TEXT NOT NULL,
-    #     interpreter_identity TEXT NOT NULL,
-    #     lang TEXT,
-    #     lang_set TEXT     
-    # )
-    # """)
-
-    # This will be used to change which users will be able to hear the interpreter
+    """
+    This will be used to change which users will be able to hear the interpreter
+    """
     lkapi = api.LiveKitAPI()
     room_service = lkapi.room
     response = await room_service.list_participants(
@@ -700,9 +682,13 @@ async def change_tracks(req:SwapTrackRequest):
             if language not in users_by_group:
                 users_by_group[language] = []
             users_by_group[language].append(p)
-
-            if metadata.get("isInterpreter") is True:
-                interpreter.append(p)
+            
+            if "role" in p.metadata:
+                role = json.loads(p.metadata).get("role")
+                if role == "interpreter":
+                    interpreter.append(p)
+            # if metadata.get("isInterpreter") is True:
+            #     interpreter.append(p)
 
     # convert language set to list -> always assumed to be of size 2
     language_list = list(language_set)
@@ -779,12 +765,8 @@ async def change_tracks(req:SwapTrackRequest):
 
 
 
-    # cursor.execute(
-    # "UPDATE room_interpreters SET lang = ? WHERE room = ?",
-    # (req.language,req.room)
-    # )
-    # conn.commit()
-    # conn.close()
+    cache.update_lang(req.room, req.language)                    # Updates & resets TTL
+
     await lkapi.aclose()
 
     print(f"Updated Interpreter Metadata Language to:{req.language}")
@@ -842,11 +824,12 @@ async def get_participants(room: str):
 # async def toggle_session(req:ToggleSessionRequest):
 #     # Store room metadata to check if current room is unmuted or muted
 
-from selective_mute import swap_tracks, human_int_sub_swap
-import traceback
 
-@app.post("/api/interrupt-session/")
+
+@app.post("/interrupt-session/")
 async def human_int_interrupt(req:InterruptSessionsRequest):
+    from selective_mute import swap_tracks, human_int_sub_swap
+    import traceback
     print(f"Human Interpreter stopped AI Session, Moving to human RSMI")
 
     try:
@@ -885,9 +868,13 @@ async def human_int_interrupt(req:InterruptSessionsRequest):
                 metadata = json.loads(participant.metadata)
 
             # If participant is NOT an interpreter, add to users list
-            if metadata.get("isInterpreter") is False:
-                users.append(participant)
+            # if metadata.get("isInterpreter") is False:
+            #     users.append(participant)
 
+            if "role" in metadata:
+                role = metadata.get("role")
+                if role != "interpreter":
+                    users.append(participant)
             # If participant has an assigned agent, remove it from the room
             if "agent_identity" in metadata:
                 agent_id = metadata["agent_identity"]

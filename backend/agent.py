@@ -4,24 +4,16 @@ from livekit import agents
 from livekit.agents import AgentSession, Agent, RoomInputOptions,RoomIO
 from livekit.plugins import (
     openai,
-    noise_cancellation,
-    silero
+    noise_cancellation
 )
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
-from livekit.plugins import deepgram
 from tools import system_prompt, lang_dict
 import asyncio
 from livekit import api
-# import Path
 import json
 import time
 from openai.types.beta.realtime.session import TurnDetection
-# from azure_realtime_stt import (
-#     AzureRealtimeSTT,
-#     AgentBusyGate,
-#     setup_agent_session_events,
-#     wrap_tts_for_events
-# )
+
 from tools import get_free_port
 from azure_translation_model_plugin_llm import AzureOpenAILLM
 
