@@ -48,13 +48,6 @@ def launch_transcriber_agent_process(room: str,agent_identity:str,user_lang:str)
     )
     print(f"Spawned transcriber PID: {process.pid}")
     pgid = os.getpgid(process.pid)
-    conn = sqlite3.connect("processes.db")
-    cursor = conn.cursor()
-    cursor.execute(
-    "INSERT INTO room_processes (room, pid) VALUES (?, ?)",
-    (room, process.pid))
-    conn.commit()
-    conn.close()
 
     # Function to monitor room and terminate when needed
     def monitor_room_and_process(process,pgid, room_name, agent_id):
@@ -62,15 +55,11 @@ def launch_transcriber_agent_process(room: str,agent_identity:str,user_lang:str)
             while process.poll() is None:  # While process is still running
                 time.sleep(10)  # Check every 10 seconds
                 
-                # Check if room is still active (you'll need to implement this)
+                # Check if room is still active 
                 if not asyncio.run(is_room_active(room_name)):
                     print(f"Room {room_name} is no longer active, terminating agent {agent_id}")
-                    # p.terminate()
-                    # p.wait()
                     os.killpg(pgid, signal.SIGTERM)
                     time.sleep(5)
-                    # if p.poll() is None:  # If still running, force kill
-                    #     p.kill()
                     try:
                         os.killpg(pgid, signal.SIGKILL)
                     except ProcessLookupError:

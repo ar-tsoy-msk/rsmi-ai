@@ -28,25 +28,8 @@ from tools import detect_iso6391
 import json
 from tools import get_free_port
 from livekit.plugins import openai
-# Connect to the database
-conn = sqlite3.connect("interpreters.db")
-# Cursor
-cursor = conn.cursor()
-
-# Create table for room/interpreter mapping
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS room_interpreters (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    room TEXT NOT NULL,
-    interpreter_identity TEXT NOT NULL,
-    lang TEXT,
-    lang_set TEXT,
-    int_sub_lang TEXT
-)
-""")
-# Save changes
-conn.commit()
-conn.close()
+from api_server import cache
+from livekit import api
 
 load_dotenv()
 
@@ -55,6 +38,7 @@ logger = logging.getLogger("transcriber")
 
 # This example demonstrates how to transcribe audio from multiple remote participants.
 # It creates agent sessions for each participant and transcribes their audio.
+# Source Code https://github.com/livekit/agents/blob/main/examples/other/transcription/multi-user-transcriber.py 
 
     
 TRANSCRIPT_DIR = "transcripts"
@@ -80,10 +64,11 @@ class Transcriber(Agent):
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         # Add a checker here to see if there is a human interpreter in the room or not, if there is then we use this transcript, if not then we skip
-        conn = sqlite3.connect("interpreters.db")
-        cursor = conn.cursor()
-        cursor.execute("SELECT lang FROM room_interpreters WHERE room = ?", (self.room_name,))
-        row = cursor.fetchone()
+
+        # Checks in Redis if there exists human interpreter for given room
+        row = cache.get_room_data(self.room_name)
+
+        #if in here then human interpreter has been found and currently is using human RSMI
         if row:
             # Derive room name from chat_ctx if available
             transcript_path = os.path.join(TRANSCRIPT_DIR, f"{self.room_name}.txt")
@@ -94,20 +79,12 @@ class Transcriber(Agent):
                 f.write(line)
                 try:
                     print(line)
-                    # DB work
-                    conn = sqlite3.connect("interpreters.db")
-                    cursor = conn.cursor()
-                    # ✅ use self.room_name consistently
-                    cursor.execute(
-                        "SELECT interpreter_identity, lang, lang_set, int_sub_lang "
-                        "FROM room_interpreters WHERE room = ?",
-                        (self.room_name,)
-                    )
-                    conn.commit()
-                    row = cursor.fetchone()
+                    interpreter = row['interpreter_identity']
+                    lang = row['lang']
+                    int_sub_lang = row['int_sub_lang']
+
                     if row:
-                        name, lang, lang_set, int_lang_sub = row
-                        print(f"Interpreter: {name}, Language: {lang}, Language Pair: {lang_set}")
+                        print(f"Interpreter: {interpreter}, Language: {lang}")
                     else:
                         name = lang = lang_set = int_lang_sub = ""
                         print("No interpreter found for that room.")
@@ -117,7 +94,7 @@ class Transcriber(Agent):
                     print(f"{timestamp}: Detected {detected_lang} spoken in room by {speaker}")
 
                     # Routing logic
-                    if name:
+                    if interpreter:
                         # if name in speaker:
                         #     # interpreter spoke
                         #     if detected_lang != lang:
@@ -128,18 +105,30 @@ class Transcriber(Agent):
                         #     if detected_lang != int_lang_sub:
                         #         if detected_lang in lang_set:
                         #             await human_int_sub_swap(self.room_name, detected_lang)
-                        if not(name in speaker):
-                            if detected_lang != int_lang_sub:
-                                if detected_lang in lang_set:
+                        lkapi = api.LiveKitAPI()
+                        room_service = lkapi.room
+
+                        response = await room_service.list_participants(
+                                api.room_service.ListParticipantsRequest(room=room_name)
+                            )
+                        participants = response.participants
+                        await lkapi.aclose()
+                        languages = set()
+                        for p in participants:
+                            if p.metadata:
+                                languages.add(json.loads(p.metadata).get("language"))
+                        if not(interpreter in speaker):
+                            if detected_lang != int_sub_lang:
+                                if detected_lang in languages:
                                     await human_int_sub_swap(self.room_name, detected_lang)
                 except Exception:
                     # ✅ surface errors so you see why “nothing happens”
                     logger.exception("on_user_turn_completed post-write logic failed")
-                finally:
-                    try:
-                        conn.close()
-                    except Exception:
-                        pass
+                # finally:
+                #     try:
+                #         conn.close()
+                #     except Exception:
+                #         pass
 
             logger.info(line.strip())
             raise StopResponse()
