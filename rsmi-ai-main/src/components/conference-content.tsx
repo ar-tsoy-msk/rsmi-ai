@@ -4,12 +4,13 @@ import { $interpreterLanguage, $role, interruptAIFx, roleChanged, swapTracksFx }
 import { IonButton, IonContent, useIonAlert, useIonLoading } from "@ionic/react"
 import { AudioTrack, useLocalParticipant, useParticipants, useTracks } from "@livekit/components-react"
 import { type Participant, Track } from "livekit-client"
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 import type { Language, Role } from "../types.ts"
 import { MeetingConnectionInfo } from "../meetings/meeting-connection-info.tsx"
 import ParticipantCard, { type ParticipantInfo } from "./participant-card.tsx"
 import { twMerge } from "tailwind-merge"
 import { tryParse } from "../lib/helpers.ts"
+import {toast} from "../core/toast.ts";
 
 const messages = defineMessages({
   exit: {
@@ -70,10 +71,13 @@ export function ConferenceContent({ onExit, roomId }: Props) {
   const intl = useIntl()
 
   const role = useUnit({ value: $role, onChange: roleChanged })
+  const showToast = useUnit(toast)
 
   const [present, dismiss] = useIonLoading()
 
   const [presentAlert] = useIonAlert()
+
+  const [isAIDisabled, setIsAIDisabled] = useState(false)
 
   const audioTracks = useTracks([Track.Source.Microphone])
 
@@ -152,7 +156,14 @@ export function ConferenceContent({ onExit, roomId }: Props) {
   const interruptAI = useUnit(interruptAIFx)
 
   const onInterruptAI = async () => {
-    await interruptAI()
+    setIsAIDisabled(true)
+    try {
+      await interruptAI()
+    } catch (e) {
+      console.error(e)
+      showToast(`${e}`)
+      setIsAIDisabled(false)
+    }
   }
 
   return (
@@ -178,7 +189,7 @@ export function ConferenceContent({ onExit, roomId }: Props) {
               {isLocalDoctor && <MeetingConnectionInfo roomId={roomId} />}
               {isLocalInterpreter && (
                 <>
-                  <IonButton className="w-full" fill="outline" onClick={onInterruptAI}>
+                  <IonButton className="w-full" fill="outline" onClick={onInterruptAI} disabled={isAIDisabled}>
                     {intl.formatMessage(messages.interrupt)}
                   </IonButton>
                   {patientLanguages.length > 0 && (

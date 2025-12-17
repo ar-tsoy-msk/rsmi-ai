@@ -1,164 +1,56 @@
 {
-  "conference.arabic": {
-    "defaultMessage": "Arabic"
-  },
-  "conference.bengali": {
-    "defaultMessage": "Bengali"
-  },
-  "conference.cancel": {
-    "defaultMessage": "Cancel"
-  },
-  "conference.caregiver": {
-    "defaultMessage": "Caregiver"
-  },
-  "conference.chinese": {
-    "defaultMessage": "Chinese"
-  },
-  "conference.doctor": {
-    "defaultMessage": "Doctor"
-  },
-  "conference.doctor_left": {
-    "defaultMessage": "The doctor has left the meeting."
-  },
-  "conference.english": {
-    "defaultMessage": "English"
-  },
-  "conference.exit": {
-    "defaultMessage": "Quit"
-  },
-  "conference.exit_message": {
-    "defaultMessage": "Are you sure you want to quit the meeting?"
-  },
-  "conference.interpreter": {
-    "defaultMessage": "Interpreter"
-  },
-  "conference.interrupt": {
-    "defaultMessage": "Interrupt AI Interpreter"
-  },
-  "conference.loading": {
-    "defaultMessage": "We are connecting you to a AI RSMI Interpreter"
-  },
-  "conference.no_agent": {
-    "defaultMessage": "connecting..."
-  },
-  "conference.patient": {
-    "defaultMessage": "Patient"
-  },
-  "conference.russian": {
-    "defaultMessage": "Russian"
-  },
-  "conference.spanish": {
-    "defaultMessage": "Spanish"
-  },
-  "home.app_name": {
-    "defaultMessage": "RSMI"
-  },
-  "home.join_meeting_title": {
-    "defaultMessage": "JOIN SESSION"
-  },
-  "home.new_meeting_title": {
-    "defaultMessage": "START SESSION"
-  },
-  "home.settings": {
-    "defaultMessage": "Settings"
-  },
-  "join_meeting_screen.advice_2": {
-    "defaultMessage": "Make sure your microphone is enabled"
-  },
-  "join_meeting_screen.advice_3": {
-    "defaultMessage": "Check your internet connection"
-  },
-  "join_meeting_screen.ask_host_for_id": {
-    "defaultMessage": "Ask the meeting host for the 6-character ID"
-  },
-  "join_meeting_screen.join_button": {
-    "defaultMessage": "Join visit"
-  },
-  "join_meeting_screen.join_meeting": {
-    "defaultMessage": "Join Meeting"
-  },
-  "join_meeting_screen.join_meeting_caption": {
-    "defaultMessage": "Enter the 6-character meeting ID shared by the host"
-  },
-  "join_meeting_screen.need_help": {
-    "defaultMessage": "Need help?"
-  },
-  "join_meeting_screen.scan_qr_code": {
-    "defaultMessage": "Scan QR Code to join meeting"
-  },
-  "join_meeting_screen.scan_qr_code_instructions": {
-    "defaultMessage": "Scan QR code to create interpreter session"
-  },
-  "meeting_id.copied": {
-    "defaultMessage": "Copied to clipboard"
-  },
-  "meeting_id.qr_code_description": {
-    "defaultMessage": "Other participants can scan this code to join"
-  },
-  "meeting_id.share": {
-    "defaultMessage": "Share"
-  },
-  "meeting_id.title": {
-    "defaultMessage": "Meeting ID"
-  },
-  "select_language.nextLabel": {
-    "defaultMessage": "NEXT"
-  },
-  "select_language.title": {
-    "defaultMessage": "Please select language"
-  },
-  "select_role.caregiver_button": {
-    "defaultMessage": "I AM THE CAREGIVER"
-  },
-  "select_role.doctor_button": {
-    "defaultMessage": "I AM THE HEALTHCARE PROVIDER"
-  },
-  "select_role.interpreter_button": {
-    "defaultMessage": "I AM THE INTERPRETER"
-  },
-  "select_role.patient_button": {
-    "defaultMessage": "I AM THE PATIENT"
-  },
-  "select_role.title": {
-    "defaultMessage": "Please select your role"
-  },
-  "settings.title": {
-    "defaultMessage": "Please provide some details"
-  },
-  "user_preferences.disable_mic": {
-    "defaultMessage": "Disable microphone"
-  },
-  "user_preferences.enable_mic": {
-    "defaultMessage": "Enable microphone"
-  },
-  "user_preferences.first_name_label": {
-    "defaultMessage": "My first name"
-  },
-  "user_preferences.first_name_placeholder": {
-    "defaultMessage": "Please enter your first name"
-  },
-  "user_preferences.last_name_label": {
-    "defaultMessage": "My last name"
-  },
-  "user_preferences.last_name_placeholder": {
-    "defaultMessage": "Please enter your last name"
-  },
-  "user_preferences.mic_label": {
-    "defaultMessage": "Microphone"
-  },
-  "user_preferences.preferred_language_label": {
-    "defaultMessage": "My language"
-  },
-  "user_preferences.save_label": {
-    "defaultMessage": "SAVE"
-  },
-  "user_preferences.voice_female": {
-    "defaultMessage": "Female"
-  },
-  "user_preferences.voice_label": {
-    "defaultMessage": "My translated voice"
-  },
-  "user_preferences.voice_male": {
-    "defaultMessage": "Male"
-  }
+  "conference.arabic": "Arabic",
+  "conference.bengali": "Bengali",
+  "conference.cancel": "Cancel",
+  "conference.caregiver": "Caregiver",
+  "conference.chinese": "Chinese",
+  "conference.doctor": "Doctor",
+  "conference.doctor_left": "The doctor has left the meeting.",
+  "conference.english": "English",
+  "conference.exit": "Quit",
+  "conference.exit_message": "Are you sure you want to quit the meeting?",
+  "conference.interpreter": "Interpreter",
+  "conference.interrupt": "Interrupt AI Interpreter",
+  "conference.loading": "We are connecting you to a AI RSMI Interpreter",
+  "conference.no_agent": "connecting...",
+  "conference.patient": "Patient",
+  "conference.russian": "Russian",
+  "conference.spanish": "Spanish",
+  "home.app_name": "RSMI",
+  "home.join_meeting_title": "JOIN SESSION",
+  "home.new_meeting_title": "START SESSION",
+  "home.settings": "Settings",
+  "join_meeting_screen.advice_2": "Make sure your microphone is enabled",
+  "join_meeting_screen.advice_3": "Check your internet connection",
+  "join_meeting_screen.ask_host_for_id": "Ask the meeting host for the 6-character ID",
+  "join_meeting_screen.join_button": "Join visit",
+  "join_meeting_screen.join_meeting": "Join Meeting",
+  "join_meeting_screen.join_meeting_caption": "Enter the 6-character meeting ID shared by the host",
+  "join_meeting_screen.need_help": "Need help?",
+  "join_meeting_screen.scan_qr_code": "Scan QR Code to join meeting",
+  "join_meeting_screen.scan_qr_code_instructions": "Scan QR code to create interpreter session",
+  "meeting_id.copied": "Copied to clipboard",
+  "meeting_id.qr_code_description": "Other participants can scan this code to join",
+  "meeting_id.share": "Share",
+  "meeting_id.title": "Meeting ID",
+  "select_language.nextLabel": "NEXT",
+  "select_language.title": "Please select language",
+  "select_role.caregiver_button": "I AM THE CAREGIVER",
+  "select_role.doctor_button": "I AM THE HEALTHCARE PROVIDER",
+  "select_role.interpreter_button": "I AM THE INTERPRETER",
+  "select_role.patient_button": "I AM THE PATIENT",
+  "select_role.title": "Please select your role",
+  "settings.title": "Please provide some details",
+  "user_preferences.disable_mic": "Disable microphone",
+  "user_preferences.enable_mic": "Enable microphone",
+  "user_preferences.first_name_label": "My first name",
+  "user_preferences.first_name_placeholder": "Please enter your first name",
+  "user_preferences.last_name_label": "My last name",
+  "user_preferences.last_name_placeholder": "Please enter your last name",
+  "user_preferences.mic_label": "Microphone",
+  "user_preferences.preferred_language_label": "My language",
+  "user_preferences.save_label": "SAVE",
+  "user_preferences.voice_female": "Female",
+  "user_preferences.voice_label": "My translated voice",
+  "user_preferences.voice_male": "Male"
 }

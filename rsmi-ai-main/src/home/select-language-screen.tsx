@@ -40,7 +40,7 @@ export function SelectLanguageScreen() {
   const intl = useIntl()
   const language = useUnit({ value: $language, onChange: languageChanged })
 
-  const langSelectRef = useRef(null)
+  const langSelectRef = useRef<HTMLIonSelectElement>(null)
 
   return (
     <IonPage className="settings-screen">
