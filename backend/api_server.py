@@ -400,7 +400,7 @@ async def launch_agents(req: AgentLaunchRequest):
                     raise ValueError(f"No room found with name: {req.room}")
 
                 raw_metadata = room_response.rooms[0].metadata
-                room_metadata = json.loads(raw_metadata)
+                room_metadata = json.loads(raw_metadata or "{}")
 
         
                 # starts and deploys a transcriber in the room only if there isnt

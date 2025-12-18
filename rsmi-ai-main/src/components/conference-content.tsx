@@ -143,9 +143,9 @@ export function ConferenceContent({ onExit, roomId }: Props) {
   const isLocalInterpreter = useMemo(() => role.value === "interpreter", [role.value])
 
   const patientLanguages = useMemo(() => {
-    const patients = pInfo.info.filter((x) => x.role === "patient")
+    const patients = pInfo.info.filter((x) => x.role !== "doctor")
 
-    return patients.map((x) => x.language).filter((x) => x && x !== "en") as Language[]
+    return Array.from(new Set(patients.map((x) => x.language).filter((x) => x && x !== "en"))) as Language[]
   }, [pInfo.info])
 
   const interpreterLanguages = useUnit({
