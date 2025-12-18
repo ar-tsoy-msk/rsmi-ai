@@ -41,6 +41,8 @@
   "select_role.patient_button": "I AM THE PATIENT",
   "select_role.title": "Please select your role",
   "settings.title": "Please provide some details",
+  "settings_menu.logout": "Logout",
+  "settings_menu.settings": "Settings",
   "user_preferences.disable_mic": "Disable microphone",
   "user_preferences.enable_mic": "Enable microphone",
   "user_preferences.first_name_label": "My first name",

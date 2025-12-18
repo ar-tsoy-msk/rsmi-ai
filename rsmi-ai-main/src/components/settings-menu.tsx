@@ -2,8 +2,22 @@ import { IonContent, IonMenu, useIonRouter } from "@ionic/react"
 import { useUnit } from "effector-react"
 import { $role, roleChanged } from "../meetings/units.ts"
 import { menuController } from "@ionic/core/components"
+import { defineMessages, useIntl } from "react-intl"
+
+const messages = defineMessages({
+  settings: {
+    id: "settings_menu.settings",
+    defaultMessage: "Settings",
+  },
+  logout: {
+    id: "settings_menu.logout",
+    defaultMessage: "Logout",
+  },
+})
 
 export default function SettingsMenu() {
+  const intl = useIntl()
+
   const router = useIonRouter()
   const role = useUnit({ value: $role, onChange: roleChanged })
 
@@ -23,10 +37,10 @@ export default function SettingsMenu() {
       <IonContent className="ion-padding">
         <div className="flex w-full flex-col">
           <button className="menu-button ion-padding text-start" onClick={goToSettings}>
-            Settings
+            {intl.formatMessage(messages.settings)}
           </button>
           <button className="menu-button ion-padding text-start" onClick={logout}>
-            Logout
+            {intl.formatMessage(messages.logout)}
           </button>
         </div>
       </IonContent>

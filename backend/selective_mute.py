@@ -50,7 +50,7 @@ async def update_sub_tracks(room_name:str,human_interpreter):
             if not room_response.rooms:
                 raise ValueError(f"No room found with name: {room_name}")
 
-            raw_metadata = room_response.rooms[0].metadata
+            raw_metadata = room_response.rooms[0].metadata or '{}'
             room_metadata = json.loads(raw_metadata)
 
             # A dictionary of room participant identity and associated track SID
@@ -71,7 +71,7 @@ async def update_sub_tracks(room_name:str,human_interpreter):
         finally:
             await lkapi.aclose()
 
-        if room_metadata["AI"] == False:
+        if not room_metadata.get("AI"):
             try:
                 lkapi = api.LiveKitAPI()
                 room_service = lkapi.room
