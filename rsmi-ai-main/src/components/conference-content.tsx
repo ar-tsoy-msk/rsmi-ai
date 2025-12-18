@@ -206,6 +206,7 @@ export function ConferenceContent({ onExit, roomId }: Props) {
                           })
                         }
                         color={interpreterLanguages.value === "en" ? "primary" : "light"}
+                        disabled={!isAIDisabled}
                       >
                         {intl.formatMessage(languageMessages.en)}
                       </IonButton>
@@ -227,6 +228,7 @@ export function ConferenceContent({ onExit, roomId }: Props) {
                             })
                           }
                           color={interpreterLanguages.value === language ? "primary" : "light"}
+                          disabled={!isAIDisabled}
                         >
                           {intl.formatMessage(languageMessages[language])}
                         </IonButton>
