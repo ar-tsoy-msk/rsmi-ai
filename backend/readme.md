@@ -66,6 +66,7 @@ Logic for starting and deploying agent for simultaneous interpretation
 ### `azure_translation_model_plugin_llm.py`
 - Custom implementation of Livekit Agent LLM Plugin
 - Listens for events sent from STT to process through LLM to act as a context checker and translation validator
+- Commented Out Class PassThroughLLM, was used previously before translation validator was added, bypasses LLM and sends results to TTS
 
 ### `azure_translation_model_plugin_stt.py`
 Custom implementation of Livekit Agent STT Plugin. Contains:
