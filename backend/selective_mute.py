@@ -207,8 +207,7 @@ async def update_sub_tracks(room_name:str,human_interpreter):
                 
                 await swap_tracks(room_name,'en', "No line, Initial")
                 
-                await human_int_sub_swap(room_name, 'en')
-                # Also add update int sub track method here once
+                # await human_int_sub_swap(room_name, 'en') #Old method, swap_tracks now combined with human_int_sub_swap
                 await lkapi.aclose()
                 # break
             except Exception as e:
@@ -661,6 +660,112 @@ async def swap_tracks(room_name:str,lang:str,line:str):
         print("----------------------")
 
         cache.update_lang(room_name, lang) 
+
+        # Now Change which microphone the Interpreter is listening to 
+        # Function 
+        
+        # Changes the language speaker that the interpreter is listening to
+
+        # Needs to subscribe to lang group (first speaker)
+
+        # Needs to unsub from other lang group users
+
+        response = await room_service.list_participants(
+            api.room_service.ListParticipantsRequest(room=room_name)
+        )
+        interpter_id = ""
+
+        participants = response.participants
+        users = []
+        for participant in participants:
+            if "role" in participant.metadata:
+                if json.loads(participant.metadata).get("role") != "interpreter":
+                    users.append(participant)
+                elif json.loads(participant.metadata).get("role") == "interpreter":
+                    interpter_id = participant.identity
+
+        identity_to_tracks = {}
+        response = await room_service.list_participants(
+            api.room_service.ListParticipantsRequest(room=room_name)
+        )
+        participants = response.participants
+
+        for participant in participants:
+            track_sids = []
+
+            for track in participant.tracks:
+                track_sids.append(track.sid)
+
+            identity_to_tracks[participant.identity] = track_sids
+
+        # language Set
+        languages = set()
+
+        # Group users by their metadata group
+
+        users_by_group =  {}
+
+        for user in users:      
+            metadata = json.loads(user.metadata)
+            language = metadata.get("language")
+            if language:
+                languages.add(metadata.get("language"))
+                if language not in users_by_group:
+                    users_by_group[language] = []
+                users_by_group[language].append(user)
+
+        # convert language set to list -> always assumed to be of size 2
+        language_list = list(languages)
+        # Go through every user and their group and unsubsribe from other group users, also unsubcribe to own group agents
+        group1user = users_by_group[language_list[0]]
+        group2user = users_by_group[language_list[1]]
+        listen_lang_flag = 0
+        tracks_to_unsub = []
+        tracks_to_sub = []
+        if language_list[0] == lang:
+            listen_lang_flag = 0
+            for i in range(len(group2user)):
+                if i == 0:
+                    tracks_to_sub.extend(identity_to_tracks[group2user[i].identity])
+                else:
+                    tracks_to_unsub.extend(identity_to_tracks[group2user[i].identity])
+            for i in range(len(group1user)):
+                tracks_to_unsub.extend(identity_to_tracks[group1user[i].identity])
+        elif language_list[1] == lang:
+            listen_lang_flag = 1
+            for i in range(len(group1user)):
+                if i == 0:
+                    tracks_to_sub.extend(identity_to_tracks[group1user[i].identity])
+                else:
+                    tracks_to_unsub.extend(identity_to_tracks[group1user[i].identity])
+            for i in range(len(group2user)):
+                tracks_to_unsub.extend(identity_to_tracks[group2user[i].identity])      
+
+        await room_service.update_subscriptions(
+                api.room_service.UpdateSubscriptionsRequest(
+                room=room_name,
+                identity=interpter_id,
+                track_sids = tracks_to_unsub,
+                subscribe=False
+                ))
+        await room_service.update_subscriptions(
+                api.room_service.UpdateSubscriptionsRequest(
+                room=room_name,
+                identity=interpter_id,
+                track_sids = tracks_to_sub,
+                subscribe=True
+                ))
+        print("Interpreter changed tracked subscribed")
+        print(f"Subscribed to tracks {tracks_to_sub}")
+        print(f"Unsubscribed to tracks {tracks_to_unsub}")
+
+        if listen_lang_flag == 0:
+            cache.update_int_sub_lang(room_name, language_list[1])
+            print(f"Updated cache, Interpreter now listening to {language_list[1]} group.")
+        elif listen_lang_flag == 1:
+            cache.update_int_sub_lang(room_name, language_list[0])
+            print(f"Updated cache, Interpreter now listening to {language_list[0]} group.")
+
 
 
         await lkapi.aclose()

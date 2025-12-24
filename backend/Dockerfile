@@ -13,6 +13,12 @@ RUN apt-get update && apt-get install -y \
 # Install Python dependencies first (use layer caching)
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir fast-langdetect
+
+RUN pip install --no-cache-dir logger
+RUN pip install --no-cache-dir azure-storage-blob
+RUN pip install --no-cache-dir azure-cognitiveservices-speech
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the full app
 COPY . .

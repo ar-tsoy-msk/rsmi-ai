@@ -89,38 +89,30 @@ class Transcriber(Agent):
                         name = lang = lang_set = int_lang_sub = ""
                         print("No interpreter found for that room.")
 
+                    # OLD Logic to switch who the interpreter was listening to
                     # Language detection
-                    detected_lang = detect_iso6391(user_transcript)
-                    print(f"{timestamp}: Detected {detected_lang} spoken in room by {speaker}")
+                    # detected_lang = detect_iso6391(user_transcript)
+                    # print(f"{timestamp}: Detected {detected_lang} spoken in room by {speaker}")
 
-                    # Routing logic
-                    if interpreter:
-                        # if name in speaker:
-                        #     # interpreter spoke
-                        #     if detected_lang != lang:
-                        #         if detected_lang in lang_set:
-                        #             await swap_tracks(self.room_name, detected_lang, f"{speaker}: {user_transcript}\n")
-                        # else:
-                        #     # patient/provider spoke
-                        #     if detected_lang != int_lang_sub:
-                        #         if detected_lang in lang_set:
-                        #             await human_int_sub_swap(self.room_name, detected_lang)
-                        lkapi = api.LiveKitAPI()
-                        room_service = lkapi.room
+                    # # Routing logic
+                    # if interpreter:
+                    #     lkapi = api.LiveKitAPI()
+                    #     room_service = lkapi.room
 
-                        response = await room_service.list_participants(
-                                api.room_service.ListParticipantsRequest(room=room_name)
-                            )
-                        participants = response.participants
-                        await lkapi.aclose()
-                        languages = set()
-                        for p in participants:
-                            if p.metadata:
-                                languages.add(json.loads(p.metadata).get("language"))
-                        if not(interpreter in speaker):
-                            if detected_lang != int_sub_lang:
-                                if detected_lang in languages:
-                                    await human_int_sub_swap(self.room_name, detected_lang)
+                    #     response = await room_service.list_participants(
+                    #             api.room_service.ListParticipantsRequest(room=self.room_name)
+                    #         )
+                    #     participants = response.participants
+                    #     await lkapi.aclose()
+                    #     languages = set()
+                    #     for p in participants:
+                    #         if p.metadata:
+                    #             languages.add(json.loads(p.metadata).get("language"))
+                    #     print(languages)
+                    #     if not(interpreter in speaker):
+                    #         if detected_lang != int_sub_lang:
+                    #             if detected_lang in languages:
+                    #                 await human_int_sub_swap(self.room_name, detected_lang)
                 except Exception:
                     # ✅ surface errors so you see why “nothing happens”
                     logger.exception("on_user_turn_completed post-write logic failed")

@@ -12,14 +12,16 @@ from dotenv import load_dotenv
 load_dotenv()
 import time
 LOGS_DIR = "process_logs"
+LOGS_DIR_AGENT = "process_logs/agent"
 os.makedirs(LOGS_DIR, exist_ok=True)
+os.makedirs(LOGS_DIR_AGENT, exist_ok=True)
 from tools import detect_iso6391
 def launch_agent_process(user: str, room: str, voice: str,agent_identity:str,prompt:str,language:str,other_lang:str):
     python_path = sys.executable  # Uses current venv Python
 
     timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-    log_file_path = os.path.join(LOGS_DIR, f"{agent_identity}_{timestamp}.txt")
-    print(log_file_path)
+    log_file_path = os.path.join(LOGS_DIR_AGENT, f"{agent_identity}_{timestamp}.txt")
+    print(f"Writing logs to: {log_file_path}")
 
 
     # Setup environment variables for the subprocess
@@ -44,6 +46,7 @@ def launch_agent_process(user: str, room: str, voice: str,agent_identity:str,pro
         text=True,
         env=env,
         start_new_session=True,
+        bufsize=1
     )
     # Add this here to kill the process, add event checker to see if room is dicsonnected or not then temrinate/kill
     # process.terminate()
