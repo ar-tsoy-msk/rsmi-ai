@@ -663,7 +663,17 @@ def get_transcript(room: str):
 @app.post("/swap-tracks/")
 async def change_tracks(req:SwapTrackRequest):
     """
-    This will be used to change which users will be able to hear the interpreter
+    This will be used to change which users will be able to hear the interpreter, and also which user the Human intepreter is able to hear
+
+    Current audio setup
+
+    When Human Intepreter toggle to English,
+    They will be speaking to the English Language Group and Listening to the Non-English Group
+
+    When Human Interpreter toggle to Non-English Language
+    They will be speaking to the Non-English Group and listening to English Group. 
+
+    This allow for RSMI to be conducted
     """
     lkapi = api.LiveKitAPI()
     room_service = lkapi.room
@@ -930,11 +940,10 @@ async def get_participants(room: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch participants: {e}")
 
-# @app.post("/toggle-session/")
-# async def toggle_session(req:ToggleSessionRequest):
-#     # Store room metadata to check if current room is unmuted or muted
 
 
+# This endpoint will be used if there is AI Interpreting currently on in the session
+# Calling this will end the AI interpreting, by kicking out the agents and enable the Human Intpreter to do RSMI
 
 @app.post("/interrupt-session/")
 async def human_int_interrupt(req:InterruptSessionsRequest):
